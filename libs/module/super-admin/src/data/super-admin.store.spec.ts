@@ -960,4 +960,84 @@ describe('SuperAdminStore', () => {
     store.toggleMaintenanceMode();
     expect(store.maintenanceModeEnabled()).toBe(false);
   });
+
+  it('should initialize and manage Audit Logs state', () => {
+    expect(store.auditTopMetrics().length).toBe(6);
+    expect(store.auditTabs().length).toBe(7);
+    expect(store.selectedAuditTab()).toBe('all');
+    expect(store.allAuditLogs().length).toBeGreaterThanOrEqual(10);
+    expect(store.totalAuditLogsCount()).toBe(store.allAuditLogs().length);
+    expect(store.activityBreakdownSlices().length).toBe(6);
+    expect(store.highRiskAlerts().length).toBe(5);
+    expect(store.recentConfigAudits().length).toBe(5);
+
+    // Test tab filtering
+    store.setAuditTab('security');
+    expect(store.selectedAuditTab()).toBe('security');
+    expect(
+      store.filteredAuditLogs().every((l) => l.module === 'Security'),
+    ).toBe(true);
+
+    // Reset tab
+    store.setAuditTab('all');
+
+    // Test search filter
+    store.setAuditSearch('EVT-128456');
+    expect(store.filteredAuditLogs().length).toBe(1);
+    expect(store.filteredAuditLogs()[0].id).toBe('EVT-128456');
+
+    store.setAuditSearch('');
+
+    // Test school filter
+    store.setAuditSchoolFilter('Greenfield Academy');
+    expect(
+      store.filteredAuditLogs().every((l) => l.school === 'Greenfield Academy'),
+    ).toBe(true);
+    store.setAuditSchoolFilter('All Schools');
+
+    // Test role filter
+    store.setAuditRoleFilter('Super Admin');
+    expect(
+      store.filteredAuditLogs().every((l) => l.actor.role === 'Super Admin'),
+    ).toBe(true);
+    store.setAuditRoleFilter('All Roles');
+
+    // Test risk filter
+    store.setAuditRiskFilter('High');
+    expect(store.filteredAuditLogs().every((l) => l.riskLevel === 'High')).toBe(
+      true,
+    );
+    store.setAuditRiskFilter('All Levels');
+
+    // Test status filter
+    store.setAuditStatusFilter('Success');
+    expect(store.filteredAuditLogs().every((l) => l.status === 'Success')).toBe(
+      true,
+    );
+    store.setAuditStatusFilter('All Status');
+
+    // Test status update
+    store.updateAuditLogStatus('EVT-128456', 'Flagged');
+    const updated = store.allAuditLogs().find((l) => l.id === 'EVT-128456');
+    expect(updated?.status).toBe('Flagged');
+
+    // Test pagination
+    store.setAuditPageSize(5);
+    expect(store.paginatedAuditLogs().length).toBe(5);
+    store.setAuditPage(2);
+    expect(store.auditCurrentPage()).toBe(2);
+
+    // Test sorting
+    store.setAuditSort('id');
+    expect(store.auditSortField()).toBe('id');
+    store.setAuditSort('id');
+    expect(store.auditSortDirection()).toBe('asc');
+
+    // Test detail selection
+    const firstLog = store.allAuditLogs()[0];
+    store.selectAuditLogForDetail(firstLog);
+    expect(store.selectedAuditLogForDetail()?.id).toBe(firstLog.id);
+    store.selectAuditLogForDetail(null);
+    expect(store.selectedAuditLogForDetail()).toBeNull();
+  });
 });

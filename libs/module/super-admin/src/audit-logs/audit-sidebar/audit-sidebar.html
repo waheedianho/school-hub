@@ -1,0 +1,156 @@
+<aside class="audit-sidebar" aria-label="Audit summary and quick actions">
+  <!-- Widget 1: Activity Breakdown Donut -->
+  <div class="sidebar-card">
+    <div class="card-header">
+      <h3 class="card-title">Activity Breakdown</h3>
+    </div>
+    <div class="card-body">
+      <div class="donut-chart-wrap">
+        <svg class="donut-svg" viewBox="0 0 100 100" aria-hidden="true">
+          @for (slice of slices(); track slice.label; let i = $index) {
+          <circle
+            cx="50"
+            cy="50"
+            r="40"
+            fill="transparent"
+            [attr.stroke]="slice.color"
+            stroke-width="12"
+            [attr.stroke-dasharray]="getDashArray(slice.percentage)"
+            [attr.stroke-dashoffset]="getDashOffset(i)"
+            transform="rotate(-90 50 50)"
+          />
+          }
+        </svg>
+        <div class="donut-center-text">
+          <span class="center-val">{{ totalLogs() | number }}</span>
+          <span class="center-label">Total</span>
+        </div>
+      </div>
+
+      <div class="donut-legend">
+        @for (slice of slices(); track slice.label) {
+        <div class="legend-row">
+          <div class="legend-left">
+            <span
+              class="legend-dot"
+              [style.background-color]="slice.color"
+            ></span>
+            <span class="legend-name">{{ slice.label }}</span>
+          </div>
+          <span class="legend-pct">{{ slice.percentage }}%</span>
+        </div>
+        }
+      </div>
+    </div>
+  </div>
+
+  <!-- Widget 2: High-Risk Alerts -->
+  <div class="sidebar-card">
+    <div class="card-header space-between">
+      <h3 class="card-title">High-Risk Alerts</h3>
+      <button
+        type="button"
+        class="header-action-link"
+        (click)="viewAllAlerts.emit()"
+      >
+        View all
+      </button>
+    </div>
+    <div class="card-body">
+      <ul class="alerts-list">
+        @for (alert of alerts(); track alert.id) {
+        <li
+          class="alert-item"
+          (click)="onAlertClick(alert)"
+          (keydown.enter)="onAlertClick(alert)"
+          tabindex="0"
+          role="button"
+        >
+          <div class="alert-icon-wrap">
+            <span class="material-symbols-outlined alert-icon">warning</span>
+          </div>
+          <div class="alert-content">
+            <span class="alert-title">{{ alert.title }}</span>
+            <span class="alert-sub">{{ alert.subtitle }}</span>
+          </div>
+          <span class="alert-time">{{ alert.timeAgo }}</span>
+        </li>
+        }
+      </ul>
+    </div>
+  </div>
+
+  <!-- Widget 3: Recent Configuration Changes -->
+  <div class="sidebar-card">
+    <div class="card-header space-between">
+      <h3 class="card-title">Recent Configuration Changes</h3>
+      <button
+        type="button"
+        class="header-action-link"
+        (click)="viewAllAudits.emit()"
+      >
+        View all
+      </button>
+    </div>
+    <div class="card-body">
+      <ul class="config-list">
+        @for (audit of recentAudits(); track audit.id) {
+        <li class="config-item">
+          <div class="config-icon-wrap">
+            <span class="material-symbols-outlined config-icon">settings</span>
+          </div>
+          <div class="config-content">
+            <span class="config-title">{{ audit.title }}</span>
+            <span class="config-sub">by {{ audit.author }}</span>
+          </div>
+          <span class="config-time">{{ audit.timeAgo }}</span>
+        </li>
+        }
+      </ul>
+    </div>
+  </div>
+
+  <!-- Widget 4: Quick Actions -->
+  <div class="sidebar-card quick-actions-card">
+    <div class="card-header">
+      <h3 class="card-title">Quick Actions</h3>
+    </div>
+    <div class="card-body actions-body">
+      <button
+        type="button"
+        class="action-btn outline-btn"
+        (click)="filterSecurity.emit()"
+      >
+        <span class="material-symbols-outlined btn-icon">security</span>
+        <span>View Security Logs</span>
+      </button>
+
+      <button
+        type="button"
+        class="action-btn outline-btn"
+        (click)="downloadReport.emit()"
+      >
+        <span class="material-symbols-outlined btn-icon">download</span>
+        <span>Download Audit Report</span>
+      </button>
+
+      <button
+        type="button"
+        class="action-btn outline-btn"
+        (click)="reviewFlagged.emit()"
+      >
+        <span class="material-symbols-outlined btn-icon">flag</span>
+        <span>Review Flagged Events</span>
+      </button>
+
+      <button
+        type="button"
+        class="action-btn outline-btn"
+        (click)="openRetention.emit()"
+      >
+        <span class="material-symbols-outlined btn-icon">schedule</span>
+        <span>Retention Settings</span>
+      </button>
+    </div>
+  </div>
+</aside>

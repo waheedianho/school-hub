@@ -155,6 +155,12 @@ export const superAdminRoutes: Routes = [
             (m) => m.SystemSettingsComponent,
           ),
       },
+      {
+        path: 'audit-logs',
+        title: 'Audit Logs | Learno Super Admin',
+        loadComponent: () =>
+          import('./audit-logs/audit-logs').then((m) => m.AuditLogsComponent),
+      },
       ...SUPER_ADMIN_PAGES.filter(
         (page) =>
           page.path !== 'dashboard' &&
@@ -168,7 +174,8 @@ export const superAdminRoutes: Routes = [
           page.path !== 'safeguarding-compliance' &&
           page.path !== 'support-centre' &&
           page.path !== 'resources-library' &&
-          page.path !== 'system-settings',
+          page.path !== 'system-settings' &&
+          page.path !== 'audit-logs',
       ).map((page) => ({
         path: page.path,
         component: SuperAdmin,

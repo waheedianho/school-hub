@@ -1,0 +1,89 @@
+@if (isOpen()) {
+<div
+  class="modal-backdrop"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="saveFilterTitle"
+>
+  <div class="modal-dialog">
+    <div class="modal-header">
+      <div class="header-left">
+        <div class="modal-icon">
+          <span class="material-symbols-outlined">filter_alt</span>
+        </div>
+        <div>
+          <h2 id="saveFilterTitle" class="modal-title">Save Filter Preset</h2>
+          <p class="modal-subtitle">
+            Save current search and criteria for one-click access.
+          </p>
+        </div>
+      </div>
+      <button
+        type="button"
+        class="close-btn"
+        (click)="onClose()"
+        aria-label="Close save filter modal"
+      >
+        <span class="material-symbols-outlined">close</span>
+      </button>
+    </div>
+
+    <div class="modal-body">
+      <div class="form-row">
+        <label for="filterPresetNameInput" class="form-label"
+          >Preset Name</label
+        >
+        <input
+          id="filterPresetNameInput"
+          name="filterPresetName"
+          type="text"
+          class="form-control"
+          placeholder="e.g. High Risk Security Events"
+          [(ngModel)]="filterPresetName"
+        />
+      </div>
+
+      <div class="summary-box">
+        <span class="summary-title">Active Filter Criteria</span>
+        <div class="tags-row">
+          @for (item of currentFilters() | keyvalue; track item.key) { @if
+          (item.value && item.value !== 'All Schools' && item.value !== 'All
+          Roles' && item.value !== 'All Modules' && item.value !== 'All Levels'
+          && item.value !== 'All Status') {
+          <span class="filter-tag">
+            <strong>{{ item.key }}:</strong> {{ item.value }}
+          </span>
+          } }
+        </div>
+      </div>
+
+      <div class="checkbox-row">
+        <label class="checkbox-label" for="defaultViewCheck">
+          <input
+            type="checkbox"
+            id="defaultViewCheck"
+            name="defaultView"
+            [(ngModel)]="isDefaultView"
+          />
+          <span>Set as default view when opening Audit Logs</span>
+        </label>
+      </div>
+    </div>
+
+    <div class="modal-footer">
+      <button type="button" class="btn btn-outline" (click)="onClose()">
+        Cancel
+      </button>
+      <button
+        type="button"
+        class="btn btn-primary"
+        [disabled]="!filterPresetName.trim()"
+        (click)="onSave()"
+      >
+        <span class="material-symbols-outlined">bookmark</span>
+        Save Preset
+      </button>
+    </div>
+  </div>
+</div>
+}

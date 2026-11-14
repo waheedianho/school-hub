@@ -1,0 +1,96 @@
+@if (isOpen()) {
+<div
+  class="modal-backdrop"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="exportLogsTitle"
+>
+  <div class="modal-dialog">
+    <div class="modal-header">
+      <div class="header-left">
+        <div class="modal-icon">
+          <span class="material-symbols-outlined">download</span>
+        </div>
+        <div>
+          <h2 id="exportLogsTitle" class="modal-title">Export Audit Trail</h2>
+          <p class="modal-subtitle">
+            Download platform activity logs for external compliance and forensic
+            audits.
+          </p>
+        </div>
+      </div>
+      <button
+        type="button"
+        class="close-btn"
+        (click)="onClose()"
+        aria-label="Close export logs modal"
+      >
+        <span class="material-symbols-outlined">close</span>
+      </button>
+    </div>
+
+    <div class="modal-body">
+      <div class="form-row">
+        <label for="exportLogFormatSelect" class="form-label"
+          >Export Format</label
+        >
+        <select
+          id="exportLogFormatSelect"
+          name="exportFormat"
+          class="form-select"
+          [(ngModel)]="selectedFormat"
+        >
+          <option value="csv">CSV (Spreadsheet Compatible)</option>
+          <option value="json">JSON (Full Telemetry Object)</option>
+          <option value="pdf">PDF (Official Compliance Report)</option>
+        </select>
+      </div>
+
+      <div class="form-row">
+        <label for="exportDateRangeInput" class="form-label"
+          >Date Range Scope</label
+        >
+        <input
+          id="exportDateRangeInput"
+          name="exportDateRange"
+          type="text"
+          class="form-control"
+          [(ngModel)]="dateRange"
+        />
+      </div>
+
+      <div class="checkbox-options">
+        <label class="checkbox-label" for="filterCurrentViewCheck">
+          <input
+            type="checkbox"
+            id="filterCurrentViewCheck"
+            name="filterCurrentView"
+            [(ngModel)]="filterByCurrentView"
+          />
+          <span>Apply currently active search, school, and risk filters</span>
+        </label>
+
+        <label class="checkbox-label" for="includeRawPayloadCheck">
+          <input
+            type="checkbox"
+            id="includeRawPayloadCheck"
+            name="includeRawPayload"
+            [(ngModel)]="includeRawPayload"
+          />
+          <span>Include full raw JSON telemetry payload & IP metadata</span>
+        </label>
+      </div>
+    </div>
+
+    <div class="modal-footer">
+      <button type="button" class="btn btn-outline" (click)="onClose()">
+        Cancel
+      </button>
+      <button type="button" class="btn btn-primary" (click)="onExport()">
+        <span class="material-symbols-outlined">download</span>
+        Download {{ selectedFormat.toUpperCase() }}
+      </button>
+    </div>
+  </div>
+</div>
+}

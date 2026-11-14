@@ -278,6 +278,24 @@ import {
   SYSTEM_SETTINGS_TABS,
   SYSTEM_SETTINGS_TOP_METRICS,
 } from './super-admin-settings.data';
+import {
+  ActivityBreakdownSlice,
+  AuditEventStatus,
+  AuditLogItem,
+  AuditTab,
+  AuditTabId,
+  AuditTopMetric,
+  HighRiskAlert,
+  RecentConfigAudit,
+} from './super-admin-audit.models';
+import {
+  ACTIVITY_BREAKDOWN_SLICES,
+  AUDIT_TABS,
+  AUDIT_TOP_METRICS,
+  HIGH_RISK_ALERTS,
+  INITIAL_AUDIT_LOGS,
+  RECENT_CONFIG_AUDITS,
+} from './super-admin-audit.data';
 
 export type SchoolTab = 'all' | 'onboarding' | 'pending' | 'archived';
 
@@ -641,6 +659,30 @@ export class SuperAdminStore {
   readonly isSettingsSaving = signal<boolean>(false);
   readonly lastSavedTimestamp = signal<string | null>(null);
   readonly maintenanceModeEnabled = signal<boolean>(false);
+
+  // Audit Logs Signals
+  readonly auditTopMetrics = signal<AuditTopMetric[]>(AUDIT_TOP_METRICS);
+  readonly auditTabs = signal<AuditTab[]>(AUDIT_TABS);
+  readonly selectedAuditTab = signal<AuditTabId>('all');
+  readonly allAuditLogs = signal<AuditLogItem[]>(INITIAL_AUDIT_LOGS);
+  readonly auditSearchQuery = signal<string>('');
+  readonly selectedAuditSchoolFilter = signal<string>('All Schools');
+  readonly selectedAuditRoleFilter = signal<string>('All Roles');
+  readonly selectedAuditModuleFilter = signal<string>('All Modules');
+  readonly selectedAuditRiskFilter = signal<string>('All Levels');
+  readonly selectedAuditDateRange = signal<string>('May 1 – May 31, 2025');
+  readonly selectedAuditStatusFilter = signal<string>('All Status');
+  readonly auditCurrentPage = signal<number>(1);
+  readonly auditPageSize = signal<number>(10);
+  readonly auditSortField = signal<keyof AuditLogItem>('timestamp');
+  readonly auditSortDirection = signal<'asc' | 'desc'>('desc');
+  readonly activityBreakdownSlices = signal<ActivityBreakdownSlice[]>(
+    ACTIVITY_BREAKDOWN_SLICES,
+  );
+  readonly highRiskAlerts = signal<HighRiskAlert[]>(HIGH_RISK_ALERTS);
+  readonly recentConfigAudits =
+    signal<RecentConfigAudit[]>(RECENT_CONFIG_AUDITS);
+  readonly selectedAuditLogForDetail = signal<AuditLogItem | null>(null);
 
   // Computeds
   readonly attentionSchoolsCount = computed(
@@ -1508,6 +1550,92 @@ export class SuperAdminStore {
     return Math.max(
       1,
       Math.ceil(this.filteredResources().length / this.resourcePageSize()),
+    );
+  });
+
+  // Audit Logs Computeds
+  readonly filteredAuditLogs = computed(() => {
+    let logs = this.allAuditLogs();
+    const tab = this.selectedAuditTab();
+    const query = this.auditSearchQuery().toLowerCase().trim();
+    const school = this.selectedAuditSchoolFilter();
+    const role = this.selectedAuditRoleFilter();
+    const mod = this.selectedAuditModuleFilter();
+    const risk = this.selectedAuditRiskFilter();
+    const status = this.selectedAuditStatusFilter();
+
+    // Tab filter
+    if (tab === 'user-actions') {
+      logs = logs.filter(
+        (l) =>
+          l.module === 'Users' ||
+          l.action.toLowerCase().includes('user') ||
+          l.action.toLowerCase().includes('login'),
+      );
+    } else if (tab === 'security') {
+      logs = logs.filter((l) => l.module === 'Security');
+    } else if (tab === 'content') {
+      logs = logs.filter(
+        (l) => l.module === 'Curriculum' || l.module === 'Resources',
+      );
+    } else if (tab === 'assessments') {
+      logs = logs.filter((l) => l.module === 'Assessments');
+    } else if (tab === 'billing') {
+      logs = logs.filter((l) => l.module === 'Billing');
+    } else if (tab === 'settings') {
+      logs = logs.filter((l) => l.module === 'Settings');
+    }
+
+    // Dropdown filters
+    if (school !== 'All Schools') {
+      logs = logs.filter((l) => l.school === school);
+    }
+    if (role !== 'All Roles') {
+      logs = logs.filter((l) => l.actor.role === role);
+    }
+    if (mod !== 'All Modules') {
+      logs = logs.filter((l) => l.module === mod);
+    }
+    if (risk !== 'All Levels') {
+      logs = logs.filter((l) => l.riskLevel === risk);
+    }
+    if (status !== 'All Status') {
+      logs = logs.filter((l) => l.status === status);
+    }
+
+    // Search query
+    if (query) {
+      logs = logs.filter(
+        (l) =>
+          l.id.toLowerCase().includes(query) ||
+          l.action.toLowerCase().includes(query) ||
+          l.actor.name.toLowerCase().includes(query) ||
+          l.actor.role.toLowerCase().includes(query) ||
+          l.school.toLowerCase().includes(query) ||
+          l.ipAddress.toLowerCase().includes(query) ||
+          (l.details && l.details.toLowerCase().includes(query)),
+      );
+    }
+
+    return logs;
+  });
+
+  readonly totalAuditLogsCount = computed(
+    () => this.filteredAuditLogs().length,
+  );
+
+  readonly paginatedAuditLogs = computed(() => {
+    const list = this.filteredAuditLogs();
+    const page = this.auditCurrentPage();
+    const size = this.auditPageSize();
+    const start = (page - 1) * size;
+    return list.slice(start, start + size);
+  });
+
+  readonly totalAuditPages = computed(() => {
+    return Math.max(
+      1,
+      Math.ceil(this.filteredAuditLogs().length / this.auditPageSize()),
     );
   });
 
@@ -2904,5 +3032,75 @@ export class SuperAdminStore {
           : m,
       ),
     );
+  }
+
+  // Audit Logs Actions
+  setAuditTab(tabId: AuditTabId): void {
+    this.selectedAuditTab.set(tabId);
+    this.auditCurrentPage.set(1);
+  }
+
+  setAuditSearch(query: string): void {
+    this.auditSearchQuery.set(query);
+    this.auditCurrentPage.set(1);
+  }
+
+  setAuditSchoolFilter(school: string): void {
+    this.selectedAuditSchoolFilter.set(school);
+    this.auditCurrentPage.set(1);
+  }
+
+  setAuditRoleFilter(role: string): void {
+    this.selectedAuditRoleFilter.set(role);
+    this.auditCurrentPage.set(1);
+  }
+
+  setAuditModuleFilter(mod: string): void {
+    this.selectedAuditModuleFilter.set(mod);
+    this.auditCurrentPage.set(1);
+  }
+
+  setAuditRiskFilter(risk: string): void {
+    this.selectedAuditRiskFilter.set(risk);
+    this.auditCurrentPage.set(1);
+  }
+
+  setAuditDateRange(range: string): void {
+    this.selectedAuditDateRange.set(range);
+  }
+
+  setAuditStatusFilter(status: string): void {
+    this.selectedAuditStatusFilter.set(status);
+    this.auditCurrentPage.set(1);
+  }
+
+  setAuditPage(page: number): void {
+    this.auditCurrentPage.set(page);
+  }
+
+  setAuditPageSize(size: number): void {
+    this.auditPageSize.set(size);
+    this.auditCurrentPage.set(1);
+  }
+
+  setAuditSort(field: keyof AuditLogItem): void {
+    if (this.auditSortField() === field) {
+      this.auditSortDirection.set(
+        this.auditSortDirection() === 'asc' ? 'desc' : 'asc',
+      );
+    } else {
+      this.auditSortField.set(field);
+      this.auditSortDirection.set('desc');
+    }
+  }
+
+  updateAuditLogStatus(eventId: string, status: AuditEventStatus): void {
+    this.allAuditLogs.update((logs) =>
+      logs.map((log) => (log.id === eventId ? { ...log, status } : log)),
+    );
+  }
+
+  selectAuditLogForDetail(log: AuditLogItem | null): void {
+    this.selectedAuditLogForDetail.set(log);
   }
 }
