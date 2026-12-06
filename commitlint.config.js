@@ -16,6 +16,7 @@ export default {
                 'ci',
                 'chore',
                 'revert',
+                'favicon'
             ],
         ],
         'scope-enum': [
@@ -31,6 +32,7 @@ export default {
                 'api',
                 'nx',
                 'config',
+                'favicon'
             ],
         ],
         'subject-case': [2, 'never', ['sentence-case', 'start-case', 'pascal-case', 'upper-case']],
