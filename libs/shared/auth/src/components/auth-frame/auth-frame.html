@@ -1,0 +1,64 @@
+<div class="auth-viewport">
+  <button
+    type="button"
+    class="theme-toggle-btn"
+    (click)="toggleDarkMode()"
+    [attr.aria-label]="isDarkMode() ? 'Switch to light mode' : 'Switch to dark mode'"
+  >
+    <span class="material-symbols-outlined">
+      {{ isDarkMode() ? 'light_mode' : 'dark_mode' }}
+    </span>
+  </button>
+
+  <div class="auth-shell-card">
+    <aside class="auth-brand-panel">
+      <div class="brand-top">
+        <a routerLink="/" class="brand-link">
+          <img
+            src="images/learner-logo.svg"
+            alt="SchoolHub Learno logo"
+            class="brand-logo"
+          />
+          <span class="brand-name">SchoolHub</span>
+        </a>
+        <span class="brand-badge">Unified Portal Access</span>
+      </div>
+
+      <div class="brand-copy">
+        <h2 class="brand-title">
+          One workspace for every role in your school.
+        </h2>
+        <p class="brand-description">
+          Sign in once and land directly in your Learner, Teacher, Parent,
+          School Admin, or Platform Owner workspace.
+        </p>
+      </div>
+
+      <ul class="portal-highlights" aria-label="Supported portals">
+        <li>
+          <span class="material-symbols-outlined">school</span>
+          <span>Learners &amp; Parents</span>
+        </li>
+        <li>
+          <span class="material-symbols-outlined">cast_for_education</span>
+          <span>Teachers &amp; Tutors</span>
+        </li>
+        <li>
+          <span class="material-symbols-outlined">admin_panel_settings</span>
+          <span>School &amp; Platform Admins</span>
+        </li>
+      </ul>
+    </aside>
+
+    <main class="auth-form-panel">
+      <div class="auth-header">
+        <h1 class="auth-heading">{{ heading() }}</h1>
+        @if (subheading()) {
+        <p class="auth-subheading">{{ subheading() }}</p>
+        }
+      </div>
+
+      <ng-content />
+    </main>
+  </div>
+</div>

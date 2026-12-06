@@ -1,4 +1,5 @@
-import { Component, inject } from '@angular/core';
+import { Component, computed, inject } from '@angular/core';
+import { AuthStore } from '@school-hub/auth';
 import { ShellComponent } from '@school-hub/layout';
 import { LearnerProfileStore } from './data/learner-profile-store';
 import { STUDENT_SIDEBAR_SECTIONS } from './student-sidebar.config';
@@ -15,11 +16,17 @@ import { STUDENT_SIDEBAR_SECTIONS } from './student-sidebar.config';
       logoIcon="images/learner-logo.svg"
       variant="learner"
       [encouragement]="true"
-      [user]="profile.header()"
+      [user]="headerUser()"
     ></school-hub-shell>
   `,
 })
 export class StudentLayoutComponent {
+  private readonly authStore = inject(AuthStore);
+
   sidebarSections = STUDENT_SIDEBAR_SECTIONS;
   readonly profile = inject(LearnerProfileStore);
+
+  readonly headerUser = computed(() =>
+    this.authStore.toHeaderUser(this.profile.header(), 'student'),
+  );
 }

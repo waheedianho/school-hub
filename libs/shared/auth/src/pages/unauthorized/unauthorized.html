@@ -1,0 +1,29 @@
+<school-hub-auth-frame
+  heading="Access restricted"
+  subheading="Your active portal role does not have permission to open this workspace."
+>
+  <div class="status-box">
+    <span class="material-symbols-outlined status-icon">gpp_maybe</span>
+    <div class="status-copy">
+      <p class="status-line">
+        Signed in role: <strong>{{ activeRoleLabel }}</strong>
+      </p>
+      @if (attemptedPath) {
+      <p class="status-line muted">Attempted route: {{ attemptedPath }}</p>
+      }
+    </div>
+  </div>
+
+  <div class="actions-stack">
+    @if (isAuthenticated()) {
+    <a [routerLink]="homeRoute()" class="btn-primary-link">
+      Return to My Workspace
+    </a>
+    <a routerLink="/auth/logout" class="btn-outline-link">
+      Sign Out &amp; Switch Account
+    </a>
+    } @else {
+    <a routerLink="/auth/sign-in" class="btn-primary-link"> Sign In </a>
+    }
+  </div>
+</school-hub-auth-frame>

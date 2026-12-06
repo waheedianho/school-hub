@@ -1,4 +1,5 @@
-import { Component } from '@angular/core';
+import { Component, computed, inject } from '@angular/core';
+import { AuthStore } from '@school-hub/auth';
 import { ShellComponent, HeaderUser } from '@school-hub/layout';
 import { SUPER_ADMIN_SIDEBAR_SECTIONS } from './super-admin-sidebar.config';
 
@@ -13,11 +14,13 @@ import { SUPER_ADMIN_SIDEBAR_SECTIONS } from './super-admin-sidebar.config';
       [logoText]="'Learno'"
       logoIcon="images/learner-logo.svg"
       variant="learner"
-      [user]="adminUser"
+      [user]="headerUser()"
     ></school-hub-shell>
   `,
 })
 export class SuperAdminLayoutComponent {
+  private readonly authStore = inject(AuthStore);
+
   sidebarSections = SUPER_ADMIN_SIDEBAR_SECTIONS;
 
   adminUser: HeaderUser = {
@@ -27,4 +30,8 @@ export class SuperAdminLayoutComponent {
     profileRoute: '/super-admin/system-settings',
     settingsRoute: '/super-admin/system-settings',
   };
+
+  readonly headerUser = computed(() =>
+    this.authStore.toHeaderUser(this.adminUser, 'super_admin'),
+  );
 }
