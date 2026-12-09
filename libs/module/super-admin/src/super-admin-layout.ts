@@ -12,7 +12,6 @@ import { SUPER_ADMIN_SIDEBAR_SECTIONS } from './super-admin-sidebar.config';
       [sidebarSections]="sidebarSections"
       [sidebarTheme]="'light'"
       [logoText]="'Learno'"
-      logoIcon="images/learner-logo.svg"
       variant="learner"
       [user]="headerUser()"
     ></school-hub-shell>

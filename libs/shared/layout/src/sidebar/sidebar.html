@@ -7,23 +7,47 @@
 >
   <!-- Logo -->
   <div
-    class="logo border-b px-[25px] pt-[19px] pb-[15px] absolute z-[2] right-0 top-0 left-0"
+    class="logo border-b px-[20px] py-[16px] absolute z-[2] right-0 top-0 left-0"
     [ngClass]="{
       'bg-white dark:bg-[#0c1427] border-gray-100 dark:border-[#172036]': theme === 'light',
       'bg-gray-900 dark:bg-[#0c1427] border-gray-800 dark:border-[#172036]': theme === 'dark'
     }"
   >
-    <a routerLink="/" class="transition-none relative flex items-center">
-      <img [src]="logoIcon" alt="logo-icon" class="w-[26px] h-[26px]" />
+    <a
+      routerLink="/"
+      [attr.aria-label]="brandAriaLabel"
+      class="brand-lockup transition-none relative flex items-center gap-[12px]"
+    >
+      <img
+        [src]="logoIcon"
+        alt="logo-icon"
+        class="brand-platform-logo w-[44px] h-[44px] object-contain shrink-0"
+      />
+      @if (hasSchoolBranding) {
       <span
-        class="font-bold relative ltr:ml-[8px] rtl:mr-[8px] top-px text-xl"
+        aria-hidden="true"
+        class="brand-divider w-px h-[28px] shrink-0"
         [ngClass]="{
-          'text-black dark:text-white': theme === 'light',
-          'text-white': theme === 'dark'
+          'bg-gray-200 dark:bg-[#24324d]': theme === 'light',
+          'bg-gray-700 dark:bg-[#24324d]': theme === 'dark'
         }"
+      ></span>
+      @if (showSchoolLogo) {
+      <img
+        [src]="schoolLogoUrl"
+        [alt]="schoolName ? schoolName + ' logo' : 'School logo'"
+        [attr.title]="schoolName"
+        (error)="onSchoolLogoError()"
+        class="brand-school-logo w-[40px] h-[40px] rounded-lg object-contain shrink-0"
+      />
+      } @else {
+      <span
+        [attr.title]="schoolName"
+        class="brand-school-fallback w-[40px] h-[40px] rounded-lg inline-flex items-center justify-center text-sm font-bold tracking-wide shrink-0"
       >
-        {{ logoText }}
+        {{ schoolInitials }}
       </span>
+      } }
     </a>
     <button
       aria-label="Close navigation"

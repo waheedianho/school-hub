@@ -60,6 +60,7 @@ export const ROLE_PROFILE_ROUTES: Record<
 export interface TenantBranding {
   schoolId: string;
   schoolName: string;
+  schoolLogoUrl?: string;
   theme?: Partial<ThemeConfig>;
 }
 

@@ -12,7 +12,8 @@ import { TEACHER_SIDEBAR_SECTIONS } from './teacher-sidebar.config';
       [sidebarSections]="sidebarSections"
       [sidebarTheme]="'light'"
       [logoText]="'SchoolHub'"
-      logoIcon="images/learner-logo.svg"
+      [schoolName]="schoolName()"
+      [schoolLogoUrl]="schoolLogoUrl()"
       variant="learner"
       [user]="headerUser()"
     ></school-hub-shell>
@@ -22,6 +23,11 @@ export class TeacherLayoutComponent {
   private readonly authStore = inject(AuthStore);
 
   sidebarSections = TEACHER_SIDEBAR_SECTIONS;
+
+  readonly schoolName = computed(
+    () => this.authStore.schoolName() ?? 'Learno International Academy',
+  );
+  readonly schoolLogoUrl = this.authStore.schoolLogoUrl;
 
   teacherUser: HeaderUser = {
     name: 'Mr. Tunde A.',

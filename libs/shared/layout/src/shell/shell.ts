@@ -30,8 +30,11 @@ export class ShellComponent {
   /** Logo text for white-labelling */
   @Input() logoText = 'SchoolHub';
 
-  /** Logo icon path */
-  @Input() logoIcon = 'images/learner-logo.svg';
+  /** Optional onboarded school name used as initials fallback when no school logo is set */
+  @Input() schoolName?: string | null;
+
+  /** Optional onboarded school logo URL for dual-logo white-labelling */
+  @Input() schoolLogoUrl?: string | null;
 
   /** Sidebar theme variant */
   @Input() sidebarTheme: 'light' | 'dark' = 'light';

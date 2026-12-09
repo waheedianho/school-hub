@@ -13,7 +13,8 @@ import { STUDENT_SIDEBAR_SECTIONS } from './student-sidebar.config';
       [sidebarSections]="sidebarSections"
       [sidebarTheme]="'light'"
       [logoText]="'SchoolHub'"
-      logoIcon="images/learner-logo.svg"
+      [schoolName]="schoolName()"
+      [schoolLogoUrl]="schoolLogoUrl()"
       variant="learner"
       [encouragement]="true"
       [user]="headerUser()"
@@ -25,6 +26,11 @@ export class StudentLayoutComponent {
 
   sidebarSections = STUDENT_SIDEBAR_SECTIONS;
   readonly profile = inject(LearnerProfileStore);
+
+  readonly schoolName = computed(
+    () => this.authStore.schoolName() ?? 'Learno International Academy',
+  );
+  readonly schoolLogoUrl = this.authStore.schoolLogoUrl;
 
   readonly headerUser = computed(() =>
     this.authStore.toHeaderUser(this.profile.header(), 'student'),

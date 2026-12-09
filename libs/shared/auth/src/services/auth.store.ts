@@ -61,6 +61,9 @@ export class AuthStore {
       this.sessionState()?.user.schoolName ??
       null,
   );
+  readonly schoolLogoUrl = computed(
+    () => this.sessionState()?.branding?.schoolLogoUrl ?? null,
+  );
   readonly isDemoMode = computed(
     () => this.sessionState()?.mode === 'local-demo',
   );
