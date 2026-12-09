@@ -111,3 +111,94 @@ test('parent sidebar navigates all pages and linked-child selection persists acr
     });
   }
 });
+
+test('parent academic progress filters by subject/term and report cards acknowledge receipt', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/parent/progress?subject=mathematics');
+
+  await expect(page.locator('.parent-progress-page')).toContainText(
+    'Mathematics Topic Mastery',
+  );
+  await expect(page.locator('.parent-progress-page')).toContainText(
+    'Mixed Operations Word Problems',
+  );
+
+  await page.getByRole('tab', { name: /All Subjects/i }).click();
+  await expect(page).toHaveURL('/parent/progress');
+  await expect(page.locator('.parent-progress-page')).toContainText(
+    'Subject Mastery Breakdown',
+  );
+
+  await page.goto('/parent/reports');
+  await expect(page.locator('.report-sheet')).toContainText(
+    'Daniel Okafor — Term 2 Report Card',
+  );
+  const ackButton = page.getByRole('button', { name: 'Acknowledge Receipt' });
+  await ackButton.click();
+  await expect(
+    page.getByRole('button', { name: 'Receipt Acknowledged' }),
+  ).toBeDisabled();
+
+  await page.reload();
+  await expect(
+    page.getByRole('button', { name: 'Receipt Acknowledged' }),
+  ).toBeDisabled();
+});
+
+test('parent assignments filters tasks, opens deep-linked taskId, and persists home review', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/parent/assignments?taskId=tsk-002-1');
+
+  const detail = page.locator('.detail-column');
+  await expect(detail).toContainText('Fractions & Word Problems Worksheet');
+
+  const reviewBtn = page.getByRole('button', { name: 'Mark Reviewed' });
+  await reviewBtn.click();
+  await expect(
+    page.getByRole('button', { name: 'Reviewed at Home', exact: true }),
+  ).toHaveAttribute('aria-pressed', 'true');
+
+  await page.reload();
+  await expect(
+    page.getByRole('button', { name: 'Reviewed at Home', exact: true }),
+  ).toHaveAttribute('aria-pressed', 'true');
+
+  await page.getByRole('tab', { name: /Overdue/i }).click();
+  await expect(page.locator('.tasks-column')).toContainText(
+    'Spreadsheet Formula Practice',
+  );
+  await expect(detail).toContainText('Spreadsheet Formula Practice');
+});
+
+test('parent attendance filters logs/timetable and persists planned absence notices', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/parent/attendance');
+
+  await expect(page.locator('.parent-attendance-page')).toContainText('88%');
+  await page.getByRole('tab', { name: /Absent/i }).click();
+  await expect(page.locator('#attendance-logs-panel li')).toHaveCount(2);
+
+  await page.getByRole('tab', { name: 'Wed', exact: true }).click();
+  await expect(page.locator('#timetable-panel')).toContainText(
+    'Digital Literacy',
+  );
+
+  await page
+    .getByLabel('Details for Class Teacher')
+    .fill('Morning eye clinic appointment at 9 AM');
+  await page.getByRole('button', { name: 'Save Absence Notice' }).click();
+  await expect(page.locator('.saved-notices')).toContainText(
+    'Morning eye clinic appointment at 9 AM',
+  );
+
+  await page.reload();
+  await expect(page.locator('.saved-notices')).toContainText(
+    'Morning eye clinic appointment at 9 AM',
+  );
+});

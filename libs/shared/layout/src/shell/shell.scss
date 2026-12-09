@@ -296,7 +296,8 @@
 }
 
 @media print {
-  .learner-shell:has(school-hub-worksheet-workspace) {
+  .learner-shell:has(school-hub-worksheet-workspace),
+  .learner-shell:has(school-hub-parent-reports) {
     background: white;
 
     .sidebar-area,
