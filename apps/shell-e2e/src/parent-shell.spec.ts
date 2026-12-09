@@ -202,3 +202,40 @@ test('parent attendance filters logs/timetable and persists planned absence noti
     'Morning eye clinic appointment at 9 AM',
   );
 });
+
+test('parent messages sends local replies and announcements filter circulars', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/parent/messages');
+
+  await expect(page.locator('.threads-column')).toContainText(
+    'Mrs. Fatima Yusuf',
+  );
+  await page.getByRole('button', { name: 'Mark as read' }).click();
+  await expect(page.locator('.chat-column')).toContainText('Up to date');
+
+  await page
+    .getByLabel('Message to teacher or school admin')
+    .fill('Thank you, we will review the worksheet checklist tonight.');
+  await page.getByRole('button', { name: 'Save local reply' }).click();
+  await expect(page.locator('school-hub-chat-panel')).toContainText(
+    'Thank you, we will review the worksheet checklist tonight.',
+  );
+
+  await page.reload();
+  await expect(page.locator('school-hub-chat-panel')).toContainText(
+    'Thank you, we will review the worksheet checklist tonight.',
+  );
+
+  await page.goto('/parent/announcements');
+  await expect(page.locator('.notices-column')).toContainText(
+    'JSS 1 Mathematics Remediation Clinic Consent',
+  );
+  await page.getByRole('button', { name: /Mark all read/i }).click();
+  await page.getByRole('tab', { name: /Events/i }).click();
+  await expect(page.locator('.notices-column .notice-card')).toHaveCount(1);
+  await expect(page.locator('.reader-column')).toContainText(
+    'PTA General Meeting Announcement',
+  );
+});

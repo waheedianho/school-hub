@@ -1,0 +1,142 @@
+@if (activeChild(); as child) {
+<div class="parent-messages-page">
+  <div class="messages-toolbar">
+    <school-hub-filter-tabs
+      [tabs]="filterTabs()"
+      [active]="filter()"
+      panelId="messages-workspace"
+      label="Filter conversations"
+      appearance="pills"
+      (changed)="onFilterChanged($event)"
+    />
+
+    <label class="search-wrap" for="messages-search">
+      <i class="ri-search-line" aria-hidden="true"></i>
+      <input
+        id="messages-search"
+        type="search"
+        placeholder="Search teachers or staff..."
+        aria-label="Search conversations"
+        [value]="searchQuery()"
+        (input)="onSearchInput($event)"
+      />
+    </label>
+  </div>
+
+  <div id="messages-workspace" class="messages-layout">
+    <!-- Conversation Threads List -->
+    <section class="threads-column" aria-label="Conversations list">
+      @for (thread of filteredThreads(); track thread.id) {
+      <button
+        type="button"
+        class="thread-card"
+        [class.active]="selectedThread()?.id === thread.id"
+        [attr.aria-pressed]="selectedThread()?.id === thread.id"
+        (click)="selectThread(thread.id)"
+      >
+        <span
+          class="thread-avatar"
+          [style.background-color]="thread.avatarColor"
+          aria-hidden="true"
+        >
+          {{ thread.initials }}
+        </span>
+
+        <div class="thread-copy">
+          <div class="thread-head">
+            <strong>{{ thread.name }}</strong>
+            <time>{{ thread.lastUpdated }}</time>
+          </div>
+          <span class="thread-role">{{ thread.roleTitle }}</span>
+          <p class="thread-preview">{{ lastMessagePreview(thread) }}</p>
+        </div>
+
+        @if (thread.unreadCount > 0) {
+        <span
+          class="unread-badge"
+          [attr.aria-label]="thread.unreadCount + ' unread messages'"
+        >
+          {{ thread.unreadCount }}
+        </span>
+        }
+      </button>
+      } @empty {
+      <div class="empty-threads">
+        <i class="ri-mail-check-line" aria-hidden="true"></i>
+        <strong>No conversations in this filter</strong>
+        <p>Select “All” to view all conversations for {{ child.firstName }}.</p>
+      </div>
+      }
+
+      <div class="safeguarding-note">
+        <i class="ri-shield-check-line" aria-hidden="true"></i>
+        <p>
+          All parent-staff communications are logged for safeguarding and
+          student safety compliance.
+        </p>
+      </div>
+    </section>
+
+    <!-- Active Thread Panel -->
+    <section class="chat-column" aria-label="Conversation detail">
+      @if (selectedThread(); as thread) {
+      <school-hub-dashboard-card
+        [title]="thread.name"
+        [subtitle]="thread.roleTitle + ' · ' + thread.subjectOrDepartment"
+        icon="ri-chat-3-line"
+        tone="blue"
+        [compact]="true"
+      >
+        <div card-action class="thread-actions">
+          @if (thread.unreadCount > 0) {
+          <button
+            type="button"
+            class="mark-read-btn"
+            (click)="markThreadRead(thread.id)"
+          >
+            Mark as read
+          </button>
+          } @else {
+          <school-hub-status-badge label="Up to date" tone="green" />
+          }
+        </div>
+
+        @if (attachmentNotice(); as notice) {
+        <p class="attachment-status" role="status">{{ notice }}</p>
+        }
+
+        <div class="quick-templates" aria-label="Quick message templates">
+          <span>Quick replies:</span>
+          @for (tpl of quickTemplates; track tpl.id) {
+          <button
+            type="button"
+            class="template-chip"
+            (click)="applyQuickTemplate(tpl.text)"
+          >
+            {{ tpl.label }}
+          </button>
+          }
+        </div>
+
+        <school-hub-chat-panel
+          [messages]="thread.messages"
+          [draft]="draft()"
+          appearance="conversation"
+          [label]="'Conversation with ' + thread.name"
+          composerLabel="Message to teacher or school admin"
+          composerId="parent-message-composer"
+          placeholder="Write a message (saved on this device only)..."
+          sendLabel="Save local reply"
+          sendText="Send"
+          hint="Sample conversation · Local replies are saved on this device only and are not delivered to school staff."
+          (draftChanged)="draft.set($event)"
+          (sent)="sendMessage($event)"
+          (reacted)="toggleReaction($event)"
+          (attachmentOpened)="downloadAttachment($event)"
+        />
+      </school-hub-dashboard-card>
+      }
+    </section>
+  </div>
+</div>
+}

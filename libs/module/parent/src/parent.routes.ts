@@ -9,6 +9,8 @@ const IMPLEMENTED_PATHS = new Set([
   'reports',
   'assignments',
   'attendance',
+  'messages',
+  'announcements',
 ]);
 
 export const parentRoutes: Routes = [
@@ -64,6 +66,24 @@ export const parentRoutes: Routes = [
         loadComponent: () =>
           import('./attendance/parent-attendance').then(
             (m) => m.ParentAttendanceComponent,
+          ),
+      },
+      {
+        path: 'messages',
+        title: 'Messages | SchoolHub',
+        data: { page: PARENT_PAGES[5] },
+        loadComponent: () =>
+          import('./messages/parent-messages').then(
+            (m) => m.ParentMessagesComponent,
+          ),
+      },
+      {
+        path: 'announcements',
+        title: 'Announcements | SchoolHub',
+        data: { page: PARENT_PAGES[6] },
+        loadComponent: () =>
+          import('./announcements/parent-announcements').then(
+            (m) => m.ParentAnnouncementsComponent,
           ),
       },
       ...PARENT_PAGES.filter((page) => !IMPLEMENTED_PATHS.has(page.path)).map(
