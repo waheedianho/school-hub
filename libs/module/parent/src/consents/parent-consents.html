@@ -1,0 +1,274 @@
+@if (activeChild(); as child) {
+<div class="parent-consents-page">
+  <!-- KPI Row -->
+  <section
+    class="consents-kpi-grid"
+    aria-label="Consent and safeguarding summary"
+  >
+    <school-hub-summary-stat
+      title="Pending Requests"
+      [value]="pendingCount()"
+      description="Awaiting guardian response"
+      icon="ri-shield-user-line"
+      [tone]="pendingCount() > 0 ? 'orange' : 'green'"
+    />
+    <school-hub-summary-stat
+      title="Granted Consents"
+      [value]="grantedCount()"
+      [description]="'Active permissions for ' + child.firstName"
+      icon="ri-checkbox-circle-line"
+      tone="green"
+    />
+    <school-hub-summary-stat
+      title="Withdrawn / Declined"
+      [value]="withdrawnCount()"
+      description="Permissions opted out"
+      icon="ri-close-circle-line"
+      [tone]="withdrawnCount() > 0 ? 'red' : 'neutral'"
+    />
+    <school-hub-summary-stat
+      title="Safeguarding Controls"
+      [value]="safeguardingPolicies.length"
+      description="Active school safety protections"
+      icon="ri-lock-2-line"
+      tone="blue"
+    />
+  </section>
+
+  <div class="consents-layout">
+    <!-- Left Column: Parental Consents -->
+    <section class="consents-column" aria-label="Parental permissions">
+      <div class="consents-toolbar">
+        <school-hub-filter-tabs
+          [tabs]="filterTabs()"
+          [active]="statusFilter()"
+          panelId="consents-list-panel"
+          label="Filter parental consents"
+          appearance="pills"
+          (changed)="onFilterChanged($event)"
+        />
+      </div>
+
+      @if (consentNotice(); as notice) {
+      <p class="consent-notice" role="status">
+        <i class="ri-information-line" aria-hidden="true"></i>
+        <span>{{ notice }}</span>
+      </p>
+      }
+
+      <div id="consents-list-panel" class="consents-list">
+        @for (item of filteredConsents(); track item.id) {
+        <article
+          class="consent-card"
+          [class.pending]="item.status === 'Pending'"
+        >
+          <div class="consent-card-head">
+            <div class="consent-badges">
+              <span class="category-pill">{{ item.category }}</span>
+              <school-hub-status-badge
+                [label]="item.status"
+                [tone]="statusTone(item.status)"
+              />
+            </div>
+            <span class="consent-date">{{ item.dueOrUpdatedLabel }}</span>
+          </div>
+
+          <h3>{{ item.title }}</h3>
+          <p class="consent-requester">
+            {{ item.requestedBy }} · {{ item.requiredFor }}
+          </p>
+          <p class="consent-summary">{{ item.summary }}</p>
+
+          @if (expandedId() === item.id) {
+          <div class="consent-terms">
+            <strong>Policy &amp; Scope Details</strong>
+            <p>{{ item.fullTerms }}</p>
+          </div>
+          }
+
+          <div class="consent-actions">
+            <button
+              type="button"
+              class="terms-btn"
+              [attr.aria-expanded]="expandedId() === item.id"
+              (click)="toggleTerms(item.id)"
+            >
+              {{ expandedId() === item.id ? 'Hide Terms' : 'Read Full Terms' }}
+            </button>
+
+            <div class="decision-buttons">
+              @if (item.status === 'Pending') {
+              <button
+                type="button"
+                class="btn-secondary"
+                (click)="updateConsentStatus(item.id, 'Withdrawn')"
+              >
+                Decline
+              </button>
+              <button
+                type="button"
+                class="btn-primary"
+                (click)="updateConsentStatus(item.id, 'Granted')"
+              >
+                Grant Consent
+              </button>
+              } @else if (item.status === 'Granted') {
+              <button
+                type="button"
+                class="btn-danger-outline"
+                (click)="updateConsentStatus(item.id, 'Withdrawn')"
+              >
+                Withdraw Consent
+              </button>
+              } @else {
+              <button
+                type="button"
+                class="btn-primary"
+                (click)="updateConsentStatus(item.id, 'Granted')"
+              >
+                Grant Consent
+              </button>
+              }
+            </div>
+          </div>
+        </article>
+        } @empty {
+        <div class="empty-consents">
+          <i class="ri-shield-check-line" aria-hidden="true"></i>
+          <strong>No consent items in this status</strong>
+          <p>
+            Select “All” to view every permission record for {{ child.firstName
+            }}.
+          </p>
+        </div>
+        }
+      </div>
+    </section>
+
+    <!-- Right Column: Safeguarding Contact, Policies & Local Log -->
+    <aside class="safeguarding-column" aria-label="Safeguarding and welfare">
+      <school-hub-dashboard-card
+        title="School Safeguarding Contact"
+        subtitle="Direct child safety & compliance desk"
+        icon="ri-shield-star-line"
+        tone="blue"
+        [compact]="true"
+      >
+        <div class="contact-card">
+          <strong>{{ safeguardingContact.leadName }}</strong>
+          <span class="contact-role">{{ safeguardingContact.leadRole }}</span>
+          <div class="contact-meta">
+            <span>
+              <i class="ri-mail-line" aria-hidden="true"></i>
+              {{ safeguardingContact.email }}
+            </span>
+            <span>
+              <i class="ri-phone-line" aria-hidden="true"></i>
+              {{ safeguardingContact.phone }}
+            </span>
+            <span>
+              <i class="ri-time-line" aria-hidden="true"></i>
+              {{ safeguardingContact.hours }}
+            </span>
+          </div>
+        </div>
+
+        <ul
+          class="policy-list"
+          aria-label="Active school safeguarding policies"
+        >
+          @for (policy of safeguardingPolicies; track policy.id) {
+          <li>
+            <span>{{ policy.label }}</span>
+            <school-hub-status-badge
+              [label]="policy.status"
+              [tone]="policy.tone"
+            />
+          </li>
+          }
+        </ul>
+
+        <a class="message-admin-link" routerLink="/parent/messages">
+          Message School Administration
+        </a>
+      </school-hub-dashboard-card>
+
+      <school-hub-dashboard-card
+        title="Log Welfare or Privacy Concern"
+        subtitle="Record a concern note for review"
+        icon="ri-feedback-line"
+        tone="orange"
+        [compact]="true"
+      >
+        <form class="concern-form" (submit)="submitConcern($event)">
+          <div class="form-field">
+            <label for="concern-category">Category</label>
+            <select
+              id="concern-category"
+              [value]="concernCategory()"
+              (change)="onConcernCategoryChange($event)"
+            >
+              @for (cat of concernCategories; track cat) {
+              <option [value]="cat">{{ cat }}</option>
+              }
+            </select>
+          </div>
+
+          <div class="form-field">
+            <label for="concern-details">Concern Details</label>
+            <textarea
+              id="concern-details"
+              rows="3"
+              placeholder="Describe your question or welfare concern..."
+              [value]="concernDetails()"
+              (input)="onConcernDetailsInput($event)"
+              required
+            ></textarea>
+          </div>
+
+          @if (concernError(); as err) {
+          <p class="form-error" role="alert">{{ err }}</p>
+          } @if (concernSuccess(); as msg) {
+          <p class="form-success" role="status">{{ msg }}</p>
+          }
+
+          <button type="submit" class="btn-primary full-width">
+            Save Concern Note
+          </button>
+
+          <p class="storage-disclaimer">
+            Saved on this device for preview only. For urgent child-safety
+            matters, contact {{ safeguardingContact.email }} or {{
+            safeguardingContact.phone }} directly.
+          </p>
+        </form>
+
+        @if (childConcernLogs().length > 0) {
+        <div class="saved-concerns">
+          <h3>Saved Notes ({{ childConcernLogs().length }})</h3>
+          <ul>
+            @for (log of childConcernLogs(); track log.id) {
+            <li>
+              <div class="saved-concern-top">
+                <strong>{{ log.category }}</strong>
+                <button
+                  type="button"
+                  class="remove-btn"
+                  [attr.aria-label]="'Remove concern logged ' + log.loggedAt"
+                  (click)="removeConcern(log.id)"
+                >
+                  Remove
+                </button>
+              </div>
+              <p>{{ log.details }}</p>
+              <span>Logged {{ log.loggedAt }} · Local preview</span>
+            </li>
+            }
+          </ul>
+        </div>
+        }
+      </school-hub-dashboard-card>
+    </aside>
+  </div>
+</div>
+}

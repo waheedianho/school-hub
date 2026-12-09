@@ -239,3 +239,37 @@ test('parent messages sends local replies and announcements filter circulars', a
     'PTA General Meeting Announcement',
   );
 });
+
+test('parent consents updates permissions and saves safeguarding concern notes', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/parent/consents');
+
+  await expect(page.locator('.consents-list')).toContainText(
+    'JSS 1 Mathematics Remediation Clinic Consent',
+  );
+  await page.getByRole('button', { name: 'Read Full Terms' }).first().click();
+  await expect(page.locator('.consent-terms')).toContainText(
+    'supervised dismissal at 4:00 PM',
+  );
+
+  await page.getByRole('button', { name: 'Grant Consent' }).first().click();
+  await expect(page.locator('.consent-notice')).toContainText(
+    'Consent preference saved on this device',
+  );
+
+  await page
+    .getByLabel('Concern Details')
+    .fill('Confirming bus stop supervision details for Thursday pickup.');
+  await page.getByRole('button', { name: 'Save Concern Note' }).click();
+  await expect(page.locator('.saved-concerns')).toContainText(
+    'Confirming bus stop supervision details for Thursday pickup.',
+  );
+
+  await page.reload();
+  await expect(page.locator('.saved-concerns')).toContainText(
+    'Confirming bus stop supervision details for Thursday pickup.',
+  );
+  await expect(page.getByRole('tab', { name: /Pending/i })).toContainText('0');
+});
