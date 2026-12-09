@@ -6,4 +6,7 @@ export * from './parent.routes';
 export * from './data/parent.models';
 export * from './data/parent.data';
 export * from './data/parent-context.store';
+export * from './data/parent-dashboard.models';
+export * from './data/parent-dashboard.data';
 export * from './child-switcher/child-switcher';
+export * from './dashboard/parent-dashboard';

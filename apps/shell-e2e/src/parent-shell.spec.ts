@@ -66,16 +66,32 @@ test('parent sidebar navigates all pages and linked-child selection persists acr
   const secondChild = page.getByRole('button', {
     name: /Switch to Chidinma Okafor/i,
   });
+  await expect(page.locator('.parent-dashboard')).toContainText(
+    'Daniel’s Performance Trend',
+  );
+  await expect(page.locator('.parent-dashboard')).toContainText(
+    'JSS 1 Mathematics Remediation Clinic Consent',
+  );
+
   await secondChild.click();
   await expect(secondChild).toHaveAttribute('aria-pressed', 'true');
   await expect(page.locator('.child-switcher-bar')).toContainText(
     'JSS3B/2023/014',
+  );
+  await expect(page.locator('.parent-dashboard')).toContainText(
+    'Chidinma’s Performance Trend',
+  );
+  await expect(page.locator('.parent-dashboard')).toContainText(
+    'All parental consents for Chidinma are up to date.',
   );
 
   await page.reload();
   await expect(
     page.getByRole('button', { name: /Switch to Chidinma Okafor/i }),
   ).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('.parent-dashboard')).toContainText(
+    'Chidinma’s Performance Trend',
+  );
 
   const navigation = page.getByRole('navigation', {
     name: 'Portal navigation',
