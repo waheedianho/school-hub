@@ -1,0 +1,272 @@
+@if (activeChild(); as child) {
+<div class="parent-calendar-page">
+  <!-- KPI Row -->
+  <section class="calendar-kpi-grid" aria-label="School calendar summary">
+    <school-hub-summary-stat
+      [title]="activeMonthLabel() + ' Events'"
+      [value]="monthScopedEvents().length"
+      [description]="'Scheduled items for ' + child.firstName"
+      icon="ri-calendar-event-line"
+      tone="blue"
+    />
+    <school-hub-summary-stat
+      title="Exams & Assessments"
+      [value]="examsCount()"
+      description="Term 3 test & exam windows"
+      icon="ri-file-edit-line"
+      tone="orange"
+    />
+    <school-hub-summary-stat
+      title="Holidays & Closing"
+      [value]="holidaysCount()"
+      description="School breaks & term close"
+      icon="ri-sun-line"
+      tone="green"
+    />
+    <school-hub-summary-stat
+      title="Device Reminders"
+      [value]="childReminders().length"
+      description="Personal notes on this device"
+      icon="ri-bookmark-2-line"
+      tone="purple"
+    />
+  </section>
+
+  <div class="calendar-layout">
+    <!-- Left Column: Filterable Events Schedule -->
+    <section class="events-column" aria-label="Scheduled term events">
+      <div class="events-toolbar">
+        <school-hub-filter-tabs
+          [tabs]="filterTabs()"
+          [active]="categoryFilter()"
+          panelId="calendar-events-panel"
+          label="Filter school calendar events"
+          appearance="pills"
+          (changed)="onFilterChanged($event)"
+        />
+        <button type="button" class="export-btn" (click)="exportTermSchedule()">
+          <i class="ri-download-line" aria-hidden="true"></i>
+          Export Term Schedule
+        </button>
+      </div>
+
+      @if (exportMessage(); as msg) {
+      <p class="calendar-notice" role="status">
+        <i class="ri-check-line" aria-hidden="true"></i>
+        <span>{{ msg }}</span>
+      </p>
+      } @if (selectedDay()) {
+      <div class="day-filter-banner">
+        <span>
+          Showing events for <strong>{{ selectedDayLabel() }}</strong>
+        </span>
+        <button
+          type="button"
+          class="clear-day-btn"
+          (click)="clearDaySelection()"
+        >
+          Show all {{ activeMonthLabel() }} events
+        </button>
+      </div>
+      }
+
+      <div id="calendar-events-panel" class="events-list">
+        @for (item of filteredEvents(); track item.id) {
+        <article class="event-card">
+          <div class="event-date-box" aria-hidden="true">
+            <span class="event-month">{{ monthShortLabel(item.date) }}</span>
+            <span class="event-day">{{ dayNumberLabel(item.date) }}</span>
+          </div>
+
+          <div class="event-body">
+            <div class="event-card-head">
+              <div class="event-badges">
+                <school-hub-status-badge
+                  [label]="item.category"
+                  [tone]="categoryTone(item.category)"
+                />
+                <span class="audience-pill">{{ item.audienceLabel }}</span>
+              </div>
+              <span class="event-time">{{ item.timeOrWindow }}</span>
+            </div>
+
+            <h3>{{ item.title }}</h3>
+            <p class="event-meta">
+              {{ item.dateDisplay }} · {{ item.locationOrNote }}
+            </p>
+            <p class="event-description">{{ item.description }}</p>
+
+            @if (item.actionRoute && item.actionLabel) {
+            <div class="event-footer">
+              <a class="event-action-link" [routerLink]="item.actionRoute">
+                {{ item.actionLabel }}
+                <i class="ri-arrow-right-s-line" aria-hidden="true"></i>
+              </a>
+            </div>
+            }
+          </div>
+        </article>
+        } @empty {
+        <div class="empty-events">
+          <i class="ri-calendar-2-line" aria-hidden="true"></i>
+          <strong>No school events for this view</strong>
+          <p>
+            @if (selectedDay()) { No school events match {{ selectedDayLabel()
+            }}. Clear the date filter or switch months to inspect upcoming
+            windows. } @else { No school events in {{ activeMonthLabel() }}
+            match the selected category. Try another month or choose “All
+            Events”. }
+          </p>
+        </div>
+        } @if (matchingReminders().length > 0) {
+        <div class="personal-events-block">
+          <h3>Personal Device Reminders</h3>
+          @for (rem of matchingReminders(); track rem.id) {
+          <article class="reminder-event-card">
+            <div class="reminder-event-head">
+              <strong>{{ rem.title }}</strong>
+              <span>{{ rem.date }}</span>
+            </div>
+            <p>{{ rem.note }}</p>
+            <div class="reminder-event-foot">
+              <span>{{ rem.createdAtLabel }}</span>
+              <button
+                type="button"
+                class="remove-btn"
+                (click)="removeReminder(rem.id)"
+              >
+                Remove
+              </button>
+            </div>
+          </article>
+          }
+        </div>
+        }
+      </div>
+    </section>
+
+    <!-- Right Column: Interactive Month Calendar, Key Dates & Personal Reminders -->
+    <aside class="sidebar-column" aria-label="Calendar controls and key dates">
+      <school-hub-dashboard-card
+        title="Monthly Calendar"
+        subtitle="Select a date to filter events"
+        icon="ri-calendar-2-line"
+        tone="blue"
+        [compact]="true"
+      >
+        <div
+          class="quick-month-row"
+          role="group"
+          aria-label="Jump to term month"
+        >
+          @for (item of quickMonths; track item.month) {
+          <button
+            type="button"
+            class="quick-month-pill"
+            [class.active]="currentMonth() === item.month"
+            [attr.aria-pressed]="currentMonth() === item.month"
+            (click)="selectQuickMonth(item.month)"
+          >
+            {{ item.label }}
+          </button>
+          }
+        </div>
+
+        <school-hub-month-calendar
+          [month]="currentMonth()"
+          [selected]="selectedDay()"
+          [today]="todayDate"
+          [markers]="calendarMarkers()"
+          label="Term 3 school calendar"
+          eventName="event"
+          eventPluralName="events"
+          (daySelected)="onDaySelected($event)"
+          (monthChanged)="onMonthChanged($event)"
+        />
+      </school-hub-dashboard-card>
+
+      <school-hub-dashboard-card
+        title="Term 3 Key Dates"
+        subtitle="Official school session milestones"
+        icon="ri-flag-2-line"
+        tone="teal"
+        [compact]="true"
+      >
+        <ul class="term-dates-list">
+          @for (milestone of termMilestones; track milestone.id) {
+          <li>
+            <div>
+              <strong>{{ milestone.label }}</strong>
+              <span>{{ milestone.windowLabel }}</span>
+            </div>
+            <school-hub-status-badge
+              [label]="milestone.category"
+              [tone]="categoryTone(milestone.category)"
+            />
+          </li>
+          }
+        </ul>
+      </school-hub-dashboard-card>
+
+      <school-hub-dashboard-card
+        title="Add Personal Reminder"
+        [subtitle]="'Note an upcoming date for ' + child.firstName"
+        icon="ri-notification-3-line"
+        tone="purple"
+        [compact]="true"
+      >
+        <form class="reminder-form" (submit)="submitReminder($event)">
+          <div class="form-field">
+            <label for="reminder-date">Date</label>
+            <input
+              id="reminder-date"
+              type="date"
+              [value]="reminderDate()"
+              (input)="onReminderDateInput($event)"
+              required
+            />
+          </div>
+
+          <div class="form-field">
+            <label for="reminder-title">Reminder Title</label>
+            <input
+              id="reminder-title"
+              type="text"
+              placeholder="e.g., Prepare science project materials"
+              [value]="reminderTitle()"
+              (input)="onReminderTitleInput($event)"
+              required
+            />
+          </div>
+
+          <div class="form-field">
+            <label for="reminder-note">Notes (Optional)</label>
+            <textarea
+              id="reminder-note"
+              rows="2"
+              placeholder="Any extra prep details for home..."
+              [value]="reminderNote()"
+              (input)="onReminderNoteInput($event)"
+            ></textarea>
+          </div>
+
+          @if (reminderError(); as err) {
+          <p class="form-error" role="alert">{{ err }}</p>
+          } @if (reminderSuccess(); as msg) {
+          <p class="form-success" role="status">{{ msg }}</p>
+          }
+
+          <button type="submit" class="btn-primary">
+            Save Personal Reminder
+          </button>
+
+          <p class="storage-disclaimer">
+            Saved on this device for preview only. Official term dates are
+            published by school administration.
+          </p>
+        </form>
+      </school-hub-dashboard-card>
+    </aside>
+  </div>
+</div>
+}

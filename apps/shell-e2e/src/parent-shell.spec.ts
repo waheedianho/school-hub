@@ -317,3 +317,36 @@ test('parent meetings confirms attendance, reviews support plans, and saves meet
     page.getByRole('button', { name: 'Plan Reviewed at Home', exact: true }),
   ).toHaveAttribute('aria-pressed', 'true');
 });
+
+test('parent calendar filters months/dates and saves personal reminders locally', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/parent/calendar');
+
+  await expect(page.locator('.events-list')).toContainText(
+    'PTA General Meeting — Term 3',
+  );
+  await page.getByRole('button', { name: 'Jun 2025' }).click();
+  await expect(page.locator('.events-list')).toContainText(
+    'Democracy Day & Term 3 Mid-Term Break',
+  );
+
+  await page.getByRole('button', { name: 'May 2025' }).click();
+  await page
+    .getByLabel('Reminder Title')
+    .fill('Bring mathematical set for assessments');
+  await page
+    .getByLabel('Notes (Optional)')
+    .fill('Verify ruler and protractor are packed.');
+  await page.getByRole('button', { name: 'Save Personal Reminder' }).click();
+
+  await expect(page.locator('.personal-events-block')).toContainText(
+    'Bring mathematical set for assessments',
+  );
+
+  await page.reload();
+  await expect(page.locator('.personal-events-block')).toContainText(
+    'Bring mathematical set for assessments',
+  );
+});
