@@ -12,6 +12,7 @@ const IMPLEMENTED_PATHS = new Set([
   'messages',
   'announcements',
   'consents',
+  'meetings',
 ]);
 
 export const parentRoutes: Routes = [
@@ -94,6 +95,15 @@ export const parentRoutes: Routes = [
         loadComponent: () =>
           import('./consents/parent-consents').then(
             (m) => m.ParentConsentsComponent,
+          ),
+      },
+      {
+        path: 'meetings',
+        title: 'Support & Meetings | SchoolHub',
+        data: { page: PARENT_PAGES[8] },
+        loadComponent: () =>
+          import('./meetings/parent-meetings').then(
+            (m) => m.ParentMeetingsComponent,
           ),
       },
       ...PARENT_PAGES.filter((page) => !IMPLEMENTED_PATHS.has(page.path)).map(

@@ -198,6 +198,20 @@ export class ParentContextStore {
     );
   }
 
+  /**
+   * Synchronizes upcoming meeting counts for a linked child across portal views.
+   */
+  updateUpcomingMeetingsCount(childId: string, upcomingCount: number): void {
+    const clamped = Math.max(0, Math.floor(upcomingCount));
+    this.childrenState.update((list) =>
+      list.map((child) =>
+        child.id === childId
+          ? { ...child, upcomingMeetingsCount: clamped }
+          : child,
+      ),
+    );
+  }
+
   private restoreInitialChildId(): string {
     const fallbackId = LINKED_CHILDREN_DATA[0]?.id ?? '';
     if (!isPlatformBrowser(this.platformId)) {

@@ -273,3 +273,47 @@ test('parent consents updates permissions and saves safeguarding concern notes',
   );
   await expect(page.getByRole('tab', { name: /Pending/i })).toContainText('0');
 });
+
+test('parent meetings confirms attendance, reviews support plans, and saves meeting requests', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/parent/meetings');
+
+  await expect(page.locator('.meetings-list')).toContainText(
+    'Maths Support Check-In',
+  );
+  await page.getByRole('button', { name: 'View Agenda' }).first().click();
+  await expect(page.locator('.meeting-agenda')).toContainText(
+    'Mathematics remediation plan',
+  );
+
+  await page.getByRole('button', { name: 'Confirm Attendance' }).click();
+  await expect(page.locator('.meeting-notice')).toContainText(
+    'Attendance confirmed on this device.',
+  );
+
+  await page
+    .getByRole('button', { name: 'Mark Plan Reviewed' })
+    .first()
+    .click();
+  await expect(
+    page.getByRole('button', { name: 'Plan Reviewed at Home', exact: true }),
+  ).toHaveAttribute('aria-pressed', 'true');
+
+  await page
+    .getByLabel('Discussion Notes')
+    .fill('Would appreciate checking Daniel’s timed fractions homework.');
+  await page.getByRole('button', { name: 'Save Meeting Request' }).click();
+  await expect(page.locator('.saved-requests')).toContainText(
+    'Would appreciate checking Daniel’s timed fractions homework.',
+  );
+
+  await page.reload();
+  await expect(page.locator('.saved-requests')).toContainText(
+    'Would appreciate checking Daniel’s timed fractions homework.',
+  );
+  await expect(
+    page.getByRole('button', { name: 'Plan Reviewed at Home', exact: true }),
+  ).toHaveAttribute('aria-pressed', 'true');
+});

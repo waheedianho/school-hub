@@ -1,0 +1,390 @@
+@if (activeChild(); as child) {
+<div class="parent-meetings-page">
+  <!-- KPI Row -->
+  <section
+    class="meetings-kpi-grid"
+    aria-label="Academic support and meetings summary"
+  >
+    <school-hub-summary-stat
+      title="Confirmed Meetings"
+      [value]="confirmedMeetingsCount()"
+      [description]="'Scheduled for ' + child.firstName"
+      icon="ri-calendar-check-line"
+      tone="green"
+    />
+    <school-hub-summary-stat
+      title="Awaiting Response"
+      [value]="pendingResponseCount()"
+      description="Invites or reschedule notes"
+      icon="ri-time-line"
+      [tone]="pendingResponseCount() > 0 ? 'orange' : 'neutral'"
+    />
+    <school-hub-summary-stat
+      title="Active Support Plans"
+      [value]="activeSupportPlansCount()"
+      description="Structured learning interventions"
+      icon="ri-hand-heart-line"
+      tone="blue"
+    />
+    <school-hub-summary-stat
+      title="Draft Requests"
+      [value]="childRequests().length"
+      description="Saved meeting requests on device"
+      icon="ri-chat-new-line"
+      tone="purple"
+    />
+  </section>
+
+  <div class="meetings-layout">
+    <!-- Left Column: Scheduled Meetings & Support Plans -->
+    <div class="primary-column">
+      <section class="meetings-section" aria-label="Parent-teacher meetings">
+        <div class="section-toolbar">
+          <div>
+            <h2>Parent-Teacher Meetings</h2>
+            <p class="section-subtitle">
+              Confirm attendance, review agendas, or note reschedule
+              preferences.
+            </p>
+          </div>
+          <school-hub-filter-tabs
+            [tabs]="filterTabs()"
+            [active]="meetingFilter()"
+            panelId="meetings-list-panel"
+            label="Filter parent-teacher meetings"
+            appearance="pills"
+            (changed)="onFilterChanged($event)"
+          />
+        </div>
+
+        @if (meetingNotice(); as notice) {
+        <p class="meeting-notice" role="status">
+          <i class="ri-information-line" aria-hidden="true"></i>
+          <span>{{ notice }}</span>
+        </p>
+        }
+
+        <div id="meetings-list-panel" class="meetings-list">
+          @for (item of filteredMeetings(); track item.id) {
+          <article
+            class="meeting-card"
+            [class.needs-response]="item.status === 'Pending Response'"
+          >
+            <div class="meeting-card-head">
+              <div class="meeting-badges">
+                <span class="mode-pill">{{ item.mode }}</span>
+                <school-hub-status-badge
+                  [label]="item.status"
+                  [tone]="meetingTone(item.status)"
+                />
+              </div>
+              <span class="meeting-duration">
+                {{ item.dateTimeLabel }} · {{ item.durationLabel }}
+              </span>
+            </div>
+
+            <h3>{{ item.title }}</h3>
+            <p class="meeting-staff">{{ item.withWhom }} · {{ item.role }}</p>
+            <p class="meeting-location">
+              <i class="ri-map-pin-line" aria-hidden="true"></i>
+              <span>{{ item.locationOrLink }}</span>
+            </p>
+
+            @if (expandedMeetingId() === item.id) {
+            <div class="meeting-agenda">
+              <strong>Discussion Agenda</strong>
+              <p>{{ item.agenda }}</p>
+              @if (item.notesOrOutcome) {
+              <strong class="outcome-heading"
+                >Meeting Summary &amp; Next Steps</strong
+              >
+              <p>{{ item.notesOrOutcome }}</p>
+              }
+            </div>
+            }
+
+            <div class="meeting-actions">
+              <button
+                type="button"
+                class="agenda-btn"
+                [attr.aria-expanded]="expandedMeetingId() === item.id"
+                (click)="toggleMeetingAgenda(item.id)"
+              >
+                {{ expandedMeetingId() === item.id ? 'Hide Agenda' : 'View
+                Agenda' }}
+              </button>
+
+              @if (item.status !== 'Completed') {
+              <div class="decision-buttons">
+                @if (item.status !== 'Confirmed') {
+                <button
+                  type="button"
+                  class="btn-primary"
+                  (click)="updateMeetingStatus(item.id, 'Confirmed')"
+                >
+                  Confirm Attendance
+                </button>
+                } @if (item.status !== 'Reschedule Requested') {
+                <button
+                  type="button"
+                  class="btn-secondary"
+                  (click)="updateMeetingStatus(item.id, 'Reschedule Requested')"
+                >
+                  Request Reschedule
+                </button>
+                } @if (item.status !== 'Cancelled') {
+                <button
+                  type="button"
+                  class="btn-danger-outline"
+                  (click)="updateMeetingStatus(item.id, 'Cancelled')"
+                >
+                  Decline
+                </button>
+                }
+              </div>
+              }
+            </div>
+          </article>
+          } @empty {
+          <div class="empty-meetings">
+            <i class="ri-calendar-event-line" aria-hidden="true"></i>
+            <strong>No meetings in this view</strong>
+            <p>
+              No scheduled conferences match this filter for {{ child.firstName
+              }}. Use the form on the right to prepare a meeting request.
+            </p>
+          </div>
+          }
+        </div>
+      </section>
+
+      <!-- Support Plans Section -->
+      <section class="support-section" aria-label="Academic support plans">
+        <div class="section-heading">
+          <h2>Academic Support Plans</h2>
+          <p class="section-subtitle">
+            Targeted classroom interventions and recommended home support steps.
+          </p>
+        </div>
+
+        <div class="support-plans-grid">
+          @for (plan of childSupportPlans(); track plan.id) {
+          <article class="support-card">
+            <div class="support-card-head">
+              <div class="support-badges">
+                <span class="mode-pill">{{ plan.subject }}</span>
+                <school-hub-status-badge
+                  [label]="plan.status"
+                  [tone]="supportTone(plan.status)"
+                />
+              </div>
+              <span class="support-dates">{{ plan.nextReviewLabel }}</span>
+            </div>
+
+            <h3>{{ plan.title }}</h3>
+            <p class="support-lead">
+              {{ plan.leadStaff }} · {{ plan.leadRole }} · {{ plan.startedLabel
+              }}
+            </p>
+            <p class="support-summary">{{ plan.summary }}</p>
+
+            <div class="support-goal-box">
+              <strong>Goal</strong>
+              <p>{{ plan.targetGoal }}</p>
+              <school-hub-progress-bar
+                [value]="plan.progressPercent"
+                [label]="plan.progressPercent + '% milestones completed'"
+                [tone]="supportTone(plan.status)"
+              />
+            </div>
+
+            <ul
+              class="strategy-list"
+              [attr.aria-label]="plan.title + ' action steps'"
+            >
+              @for (step of plan.strategies; track step.id) {
+              <li>
+                <i
+                  [class]="
+                    step.completedBySchool
+                      ? 'ri-checkbox-circle-fill done'
+                      : 'ri-checkbox-blank-circle-line pending'
+                  "
+                  aria-hidden="true"
+                ></i>
+                <span>{{ step.label }}</span>
+              </li>
+              }
+            </ul>
+
+            <p class="home-tip">
+              <strong>Home Practice Tip:</strong> {{ plan.homeSupportTip }}
+            </p>
+
+            <div class="support-footer">
+              <button
+                type="button"
+                class="ack-btn"
+                [class.acknowledged]="isPlanAcknowledged(plan.id)"
+                [attr.aria-pressed]="isPlanAcknowledged(plan.id)"
+                (click)="toggleSupportPlanAck(plan.id)"
+              >
+                <i
+                  [class]="
+                    isPlanAcknowledged(plan.id)
+                      ? 'ri-check-double-line'
+                      : 'ri-bookmark-line'
+                  "
+                  aria-hidden="true"
+                ></i>
+                {{ isPlanAcknowledged(plan.id) ? 'Plan Reviewed at Home' : 'Mark
+                Plan Reviewed' }}
+              </button>
+
+              <div class="support-links">
+                <a
+                  class="context-link"
+                  routerLink="/parent/progress"
+                  [queryParams]="{ subject: plan.subjectSlug }"
+                >
+                  Subject Progress
+                </a>
+                <a class="context-link" routerLink="/parent/messages">
+                  Message Teacher
+                </a>
+              </div>
+            </div>
+          </article>
+          }
+        </div>
+      </section>
+    </div>
+
+    <!-- Right Column: Request Meeting Form -->
+    <aside class="request-column" aria-label="Request a parent-teacher meeting">
+      <school-hub-dashboard-card
+        title="Request a Meeting"
+        [subtitle]="'Prepare an appointment request for ' + child.firstName"
+        icon="ri-calendar-todo-line"
+        tone="blue"
+        [compact]="true"
+      >
+        <form
+          class="meeting-request-form"
+          (submit)="submitMeetingRequest($event)"
+        >
+          <div class="form-field">
+            <label for="meeting-topic">Meeting Topic</label>
+            <select
+              id="meeting-topic"
+              [value]="requestTopic()"
+              (change)="onTopicChange($event)"
+            >
+              @for (topic of topics; track topic) {
+              <option [value]="topic">{{ topic }}</option>
+              }
+            </select>
+          </div>
+
+          <div class="form-field">
+            <label for="meeting-staff">Requested Staff Member</label>
+            <select
+              id="meeting-staff"
+              [value]="preferredWith()"
+              (change)="onStaffChange($event)"
+            >
+              @for (staff of staffOptions(); track staff) {
+              <option [value]="staff">{{ staff }}</option>
+              }
+            </select>
+          </div>
+
+          <div class="form-field">
+            <label for="meeting-slot">Preferred Time Window</label>
+            <select
+              id="meeting-slot"
+              [value]="preferredSlotLabel()"
+              (change)="onSlotChange($event)"
+            >
+              @for (slot of slotOptions; track slot) {
+              <option [value]="slot">{{ slot }}</option>
+              }
+            </select>
+          </div>
+
+          <div class="form-field">
+            <label for="meeting-mode">Preferred Format</label>
+            <select
+              id="meeting-mode"
+              [value]="preferredMode()"
+              (change)="onModeChange($event)"
+            >
+              @for (mode of modes; track mode) {
+              <option [value]="mode">{{ mode }}</option>
+              }
+            </select>
+          </div>
+
+          <div class="form-field">
+            <label for="meeting-notes">Discussion Notes</label>
+            <textarea
+              id="meeting-notes"
+              rows="3"
+              placeholder="Share key questions or topics you want to cover..."
+              [value]="requestNotes()"
+              (input)="onNotesInput($event)"
+              required
+            ></textarea>
+          </div>
+
+          @if (requestError(); as err) {
+          <p class="form-error" role="alert">{{ err }}</p>
+          } @if (requestSuccess(); as msg) {
+          <p class="form-success" role="status">{{ msg }}</p>
+          }
+
+          <button type="submit" class="btn-primary full-width">
+            Save Meeting Request
+          </button>
+
+          <p class="storage-disclaimer">
+            Saved on this device for preview only and not sent to school staff
+            automatically. Follow up in
+            <a routerLink="/parent/messages">Messages</a> to confirm an official
+            time slot.
+          </p>
+        </form>
+
+        @if (childRequests().length > 0) {
+        <div class="saved-requests">
+          <h3>Saved Requests ({{ childRequests().length }})</h3>
+          <ul>
+            @for (req of childRequests(); track req.id) {
+            <li>
+              <div class="saved-request-head">
+                <strong>{{ req.topic }}</strong>
+                <button
+                  type="button"
+                  class="remove-btn"
+                  [attr.aria-label]="'Remove request ' + req.topic"
+                  (click)="removeMeetingRequest(req.id)"
+                >
+                  Remove
+                </button>
+              </div>
+              <span class="saved-request-meta">
+                {{ req.preferredWith }} · {{ req.preferredMode }} · {{
+                req.preferredSlotLabel }}
+              </span>
+              <p>{{ req.notes }}</p>
+              <span class="saved-request-time">{{ req.createdAtLabel }}</span>
+            </li>
+            }
+          </ul>
+        </div>
+        }
+      </school-hub-dashboard-card>
+    </aside>
+  </div>
+</div>
+}
