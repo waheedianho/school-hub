@@ -1,0 +1,172 @@
+@if (activeChild(); as child) {
+<div class="parent-reports-page">
+  <!-- Term Report Selector -->
+  <section class="term-selector-bar" aria-label="Select term report card">
+    <div class="term-tabs" role="tablist" aria-label="Available report cards">
+      @for (rep of childReports(); track rep.id) {
+      <button
+        type="button"
+        role="tab"
+        class="term-tab"
+        [class.active]="selectedReport()?.id === rep.id"
+        [attr.aria-selected]="selectedReport()?.id === rep.id"
+        (click)="selectReport(rep.id)"
+      >
+        <span class="tab-term">{{ rep.term }}</span>
+        <span class="tab-session">{{ rep.session }}</span>
+        <school-hub-status-badge
+          [label]="rep.status"
+          [tone]="rep.status === 'Approved' ? 'green' : 'orange'"
+        />
+      </button>
+      }
+    </div>
+
+    @if (selectedReport(); as report) {
+    <div class="report-actions">
+      <button type="button" class="btn-secondary" (click)="downloadSummary()">
+        <i class="ri-download-2-line" aria-hidden="true"></i>
+        Download Summary
+      </button>
+      <button type="button" class="btn-secondary" (click)="printReport()">
+        <i class="ri-printer-line" aria-hidden="true"></i>
+        Print
+      </button>
+      @if (report.status === 'Approved') {
+      <button
+        type="button"
+        class="btn-primary"
+        [disabled]="!!acknowledgedAt()"
+        (click)="acknowledgeReport()"
+      >
+        <i class="ri-check-double-line" aria-hidden="true"></i>
+        {{ acknowledgedAt() ? 'Receipt Acknowledged' : 'Acknowledge Receipt' }}
+      </button>
+      }
+    </div>
+    }
+  </section>
+
+  @if (actionNotice(); as notice) {
+  <div class="action-notice" role="status">
+    <i class="ri-information-line" aria-hidden="true"></i>
+    <span>{{ notice }}</span>
+  </div>
+  } @if (selectedReport(); as report) {
+  <!-- Report Sheet -->
+  <article class="report-sheet" aria-label="Terminal report card">
+    <header class="sheet-header">
+      <div class="sheet-identity">
+        <span class="sheet-school">{{ schoolName() }}</span>
+        <h2>{{ child.name }} — {{ report.term }} Report Card</h2>
+        <p>
+          Admission No: <strong>{{ child.admissionNo }}</strong> · Class:
+          <strong>{{ child.className }}</strong> · Session:
+          <strong>{{ report.session }}</strong> · Guardian:
+          <strong>{{ guardianName() }}</strong>
+        </p>
+      </div>
+
+      <div class="sheet-status">
+        <school-hub-status-badge
+          [label]="report.status === 'Approved' ? 'Approved & Published' : 'In Moderation'"
+          [tone]="report.status === 'Approved' ? 'green' : 'orange'"
+        />
+        <span class="published-date">{{ report.publishedDate }}</span>
+        @if (acknowledgedAt(); as ackDate) {
+        <span class="ack-note"
+          >Acknowledged on this device ({{ ackDate }})</span
+        >
+        }
+      </div>
+    </header>
+
+    <!-- Summary KPIs -->
+    <div class="sheet-kpis">
+      <school-hub-summary-stat
+        title="Overall Average"
+        [value]="report.overallScore + '%'"
+        icon="ri-bar-chart-line"
+        [tone]="report.overallScore >= 75 ? 'green' : 'blue'"
+      />
+      <school-hub-summary-stat
+        title="Overall Grade"
+        [value]="report.overallGrade"
+        icon="ri-award-line"
+        tone="purple"
+      />
+      <school-hub-summary-stat
+        title="Class Position"
+        [value]="report.rankLabel"
+        icon="ri-medal-line"
+        tone="teal"
+      />
+      <school-hub-summary-stat
+        title="Term Attendance"
+        [value]="report.attendanceRate + '%'"
+        icon="ri-calendar-check-line"
+        [tone]="report.attendanceRate >= 90 ? 'green' : 'orange'"
+      />
+    </div>
+
+    <!-- Subject Breakdown Table -->
+    <school-hub-dashboard-card
+      title="Subject Breakdown"
+      [subtitle]="'Continuous Assessment (40) + Examination (60) = Total (100)'"
+      icon="ri-table-2"
+      tone="blue"
+      [compact]="true"
+    >
+      <a card-action class="progress-link" routerLink="/parent/progress">
+        View Progress Charts
+        <i class="ri-arrow-right-s-line" aria-hidden="true"></i>
+      </a>
+
+      <div class="table-scroll">
+        <table class="report-table">
+          <thead>
+            <tr>
+              <th scope="col">Subject</th>
+              <th scope="col" class="num">CA (40)</th>
+              <th scope="col" class="num">Exam (60)</th>
+              <th scope="col" class="num">Total (100)</th>
+              <th scope="col" class="num">Grade</th>
+              <th scope="col">Teacher’s Remark</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (row of report.subjects; track row.subject) {
+            <tr>
+              <td class="subject-cell">{{ row.subject }}</td>
+              <td class="num">{{ row.caScore }}</td>
+              <td class="num">{{ row.examScore > 0 ? row.examScore : '—' }}</td>
+              <td class="num total-cell">{{ row.totalScore }}%</td>
+              <td class="num">
+                <span class="grade-pill">{{ row.grade }}</span>
+              </td>
+              <td class="remark-cell">{{ row.remark }}</td>
+            </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </school-hub-dashboard-card>
+
+    <!-- Remarks -->
+    <div class="remarks-grid">
+      <section class="remark-card" aria-label="Class teacher remark">
+        <h3>Class Teacher’s Remark</h3>
+        <p>“{{ report.classTeacherRemark }}”</p>
+        <span class="remark-by">— {{ child.classTeacher }}</span>
+      </section>
+
+      <section class="remark-card principal" aria-label="Principal endorsement">
+        <h3>Principal’s Endorsement</h3>
+        <p>“{{ report.principalRemark }}”</p>
+        <span class="remark-by">— School Administration</span>
+      </section>
+    </div>
+  </article>
+  }
+</div>
+}

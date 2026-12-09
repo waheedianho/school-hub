@@ -111,3 +111,38 @@ test('parent sidebar navigates all pages and linked-child selection persists acr
     });
   }
 });
+
+test('parent academic progress filters by subject/term and report cards acknowledge receipt', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/parent/progress?subject=mathematics');
+
+  await expect(page.locator('.parent-progress-page')).toContainText(
+    'Mathematics Topic Mastery',
+  );
+  await expect(page.locator('.parent-progress-page')).toContainText(
+    'Mixed Operations Word Problems',
+  );
+
+  await page.getByRole('tab', { name: /All Subjects/i }).click();
+  await expect(page).toHaveURL('/parent/progress');
+  await expect(page.locator('.parent-progress-page')).toContainText(
+    'Subject Mastery Breakdown',
+  );
+
+  await page.goto('/parent/reports');
+  await expect(page.locator('.report-sheet')).toContainText(
+    'Daniel Okafor — Term 2 Report Card',
+  );
+  const ackButton = page.getByRole('button', { name: 'Acknowledge Receipt' });
+  await ackButton.click();
+  await expect(
+    page.getByRole('button', { name: 'Receipt Acknowledged' }),
+  ).toBeDisabled();
+
+  await page.reload();
+  await expect(
+    page.getByRole('button', { name: 'Receipt Acknowledged' }),
+  ).toBeDisabled();
+});

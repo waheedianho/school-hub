@@ -1,0 +1,255 @@
+@use '../../../../shared/ui-elements/src/styles/typography' as typography;
+
+:host {
+  display: block;
+}
+
+.parent-progress-page {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.scope-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 16px;
+}
+
+.subject-filter {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.term-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.term-select-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 12px;
+  min-height: 38px;
+  border: 1px solid #dce4f0;
+  border-radius: 10px;
+  background: #ffffff;
+  color: #36445e;
+  font-size: typography.$body;
+
+  i {
+    font-size: 16px;
+    color: #0866ff;
+  }
+}
+
+.term-select {
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font-size: typography.$body;
+  font-weight: 600;
+  outline: none;
+  cursor: pointer;
+}
+
+.reset-btn {
+  min-height: 38px;
+  padding: 0 14px;
+  border: 1px solid #dce4f0;
+  border-radius: 10px;
+  background: #f8fafd;
+  color: #36445e;
+  font-size: typography.$caption;
+  font-weight: 600;
+  cursor: pointer;
+
+  &:hover {
+    background: #eef4ff;
+    border-color: #9ec0fb;
+  }
+}
+
+.progress-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.progress-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 360px;
+  align-items: start;
+  gap: 20px;
+}
+
+.progress-primary,
+.progress-aside {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  min-width: 0;
+}
+
+.card-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  font-size: typography.$caption;
+  font-weight: 600;
+  color: #0866ff;
+  text-decoration: none;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+.subject-status-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 14px;
+  font-size: typography.$caption;
+  color: #475569;
+
+  strong {
+    color: #182031;
+  }
+}
+
+.notes-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.cta-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 38px;
+  margin-top: 14px;
+  padding: 8px 14px;
+  border-radius: 9px;
+  background: #eef4ff;
+  border: 1px solid #dbeafe;
+  color: #1d4ed8;
+  font-size: typography.$body;
+  font-weight: 600;
+  text-decoration: none;
+
+  &:hover {
+    background: #dbeafe;
+  }
+}
+
+.highlights-list,
+.term-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.highlights-list li {
+  padding: 12px;
+  border: 1px solid #e6ecf5;
+  border-radius: 10px;
+  background: #fafcff;
+
+  p {
+    margin: 6px 0 0;
+    font-size: typography.$caption;
+    color: #475569;
+    line-height: 1.5;
+  }
+}
+
+.highlight-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+
+  strong {
+    font-size: typography.$body;
+    color: #182031;
+  }
+}
+
+.term-row {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.term-row-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 10px;
+
+  strong {
+    font-size: typography.$body;
+    color: #182031;
+  }
+
+  span {
+    font-size: typography.$caption;
+    color: #64748b;
+  }
+}
+
+:host-context(.dark) {
+  .term-select-label,
+  .reset-btn,
+  .highlights-list li {
+    background: #131e36;
+    border-color: #24324d;
+    color: #e2e8f0;
+  }
+
+  .subject-status-row strong,
+  .highlight-top strong,
+  .term-row-head strong {
+    color: #f1f5f9;
+  }
+
+  .subject-status-row,
+  .highlights-list li p,
+  .term-row-head span {
+    color: #9fb0c9;
+  }
+
+  .cta-link {
+    background: #152440;
+    border-color: #29406b;
+    color: #93c5fd;
+  }
+}
+
+@media (max-width: 1180px) {
+  .progress-kpi-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .progress-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 560px) {
+  .progress-kpi-grid {
+    grid-template-columns: 1fr;
+  }
+}

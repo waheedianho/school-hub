@@ -1,0 +1,217 @@
+@if (activeChild(); as child) {
+<div class="parent-progress-page">
+  <!-- Filter Bar -->
+  <section class="scope-bar" aria-label="Filter academic progress">
+    <div class="subject-filter">
+      <school-hub-filter-tabs
+        [tabs]="subjectTabs()"
+        [active]="selectedSubjectId()"
+        panelId="progress-detail-panel"
+        label="Filter by subject"
+        appearance="pills"
+        (changed)="onSubjectChanged($event)"
+      />
+    </div>
+
+    <div class="term-controls">
+      <label class="term-select-label" for="parent-progress-term">
+        <i class="ri-calendar-line" aria-hidden="true"></i>
+        <select
+          id="parent-progress-term"
+          class="term-select"
+          aria-label="Academic term"
+          [value]="selectedTerm()"
+          (change)="onTermChanged($event)"
+        >
+          @for (term of academic().termSummaries; track term.termId) {
+          <option [value]="term.termId">{{ term.label }}</option>
+          }
+          <option value="all">All Terms</option>
+        </select>
+      </label>
+
+      @if (selectedSubjectId() !== 'all' || selectedTerm() !== 'term-3') {
+      <button type="button" class="reset-btn" (click)="clearFilters()">
+        Reset
+      </button>
+      }
+    </div>
+  </section>
+
+  <!-- Summary KPIs -->
+  <section class="progress-kpi-grid" aria-label="Progress metrics">
+    <school-hub-summary-stat
+      [title]="selectedSubject() ? selectedSubject()!.name + ' Average' : 'Overall Average'"
+      [value]="displayedAverage() + '%'"
+      [description]="activeTermSummary().label"
+      icon="ri-bar-chart-grouped-line"
+      [tone]="averageTone()"
+    />
+    <school-hub-summary-stat
+      title="Attendance Rate"
+      [value]="activeTermSummary().attendanceRate + '%'"
+      [description]="activeTermSummary().label"
+      icon="ri-calendar-check-line"
+      [tone]="activeTermSummary().attendanceRate >= 90 ? 'green' : 'orange'"
+    />
+    <school-hub-summary-stat
+      title="Assessments Completed"
+      [value]="
+        selectedSubject()
+          ? selectedSubject()!.assessmentsCompleted + ' / ' + selectedSubject()!.assessmentsTotal
+          : activeTermSummary().assessmentsCompleted + ' / ' + activeTermSummary().assessmentsTotal
+      "
+      description="Quizzes, worksheets & practicals"
+      icon="ri-file-check-line"
+      tone="purple"
+    />
+    <school-hub-summary-stat
+      title="Subjects On Track"
+      [value]="subjectsOnTrackCount() + ' / ' + academic().subjects.length"
+      description="Scoring 70% and above"
+      icon="ri-award-line"
+      [tone]="subjectsOnTrackCount() === academic().subjects.length ? 'green' : 'teal'"
+    />
+  </section>
+
+  <!-- Main Content Grid -->
+  <div id="progress-detail-panel" class="progress-layout">
+    <div class="progress-primary">
+      <!-- Weekly Trend -->
+      <school-hub-dashboard-card
+        [title]="
+          selectedSubject()
+            ? selectedSubject()!.name + ' Weekly Trend'
+            : child.firstName + '’s Weekly Score Trend'
+        "
+        [subtitle]="'6-week assessment trajectory · ' + activeTermSummary().label"
+        icon="ri-line-chart-line"
+        tone="blue"
+        [compact]="true"
+      >
+        <a card-action class="card-link" routerLink="/parent/reports">
+          Report Cards <i class="ri-arrow-right-s-line" aria-hidden="true"></i>
+        </a>
+        <school-hub-performance-chart
+          [points]="chartPoints()"
+          [label]="child.firstName + ' performance trend'"
+          appearance="area"
+          [showPointValues]="true"
+        />
+      </school-hub-dashboard-card>
+
+      <!-- Topics or Subject Mastery Table -->
+      <school-hub-dashboard-card
+        [title]="
+          selectedSubject()
+            ? selectedSubject()!.name + ' Topic Mastery'
+            : 'Subject Mastery Breakdown'
+        "
+        [subtitle]="
+          selectedSubject()
+            ? 'Taught by ' + selectedSubject()!.teacher
+            : 'Select a subject to inspect topic-level mastery'
+        "
+        icon="ri-table-line"
+        tone="purple"
+        [compact]="true"
+      >
+        <school-hub-score-table
+          [items]="scoreTableItems()"
+          [label]="selectedSubject() ? 'Topic mastery' : 'Subject mastery'"
+          [itemHeading]="selectedSubject() ? 'Topic' : 'Subject'"
+          progressHeading="Score"
+        />
+      </school-hub-dashboard-card>
+    </div>
+
+    <aside
+      class="progress-aside"
+      aria-label="Teacher feedback and term comparison"
+    >
+      @if (selectedSubject(); as subj) {
+      <school-hub-dashboard-card
+        [title]="subj.name + ' Observations'"
+        icon="ri-chat-check-line"
+        [tone]="subj.tone"
+        [compact]="true"
+      >
+        <div class="subject-status-row">
+          <span>Teacher: <strong>{{ subj.teacher }}</strong></span>
+          <school-hub-status-badge
+            [label]="subj.statusLabel"
+            [tone]="subj.tone"
+          />
+        </div>
+        <div class="notes-stack">
+          <school-hub-feedback-note
+            title="Strength"
+            icon="ri-thumb-up-line"
+            tone="green"
+            [body]="subj.strengthNote"
+          />
+          <school-hub-feedback-note
+            title="Focus Area"
+            icon="ri-focus-3-line"
+            tone="orange"
+            [body]="subj.focusArea"
+          />
+        </div>
+        <a class="cta-link" routerLink="/parent/messages">
+          Message {{ subj.teacher }}
+        </a>
+      </school-hub-dashboard-card>
+      } @else {
+      <school-hub-dashboard-card
+        title="Key Subject Highlights"
+        icon="ri-sparkling-line"
+        tone="teal"
+        [compact]="true"
+      >
+        <ul class="highlights-list">
+          @for (subj of academic().subjects; track subj.id) {
+          <li>
+            <div class="highlight-top">
+              <strong>{{ subj.name }}</strong>
+              <school-hub-status-badge
+                [label]="subj.statusLabel"
+                [tone]="subj.tone"
+              />
+            </div>
+            <p>{{ subj.focusArea }}</p>
+          </li>
+          }
+        </ul>
+      </school-hub-dashboard-card>
+      }
+
+      <!-- Term Comparison -->
+      <school-hub-dashboard-card
+        title="Term-over-Term Progress"
+        icon="ri-history-line"
+        tone="blue"
+        [compact]="true"
+      >
+        <ul class="term-list">
+          @for (term of academic().termSummaries; track term.termId) {
+          <li class="term-row">
+            <div class="term-row-head">
+              <strong>{{ term.label }}</strong>
+              <span
+                >{{ term.averageScore }}% avg · {{ term.attendanceRate }}%
+                attendance</span
+              >
+            </div>
+            <school-hub-progress-bar
+              [value]="term.averageScore"
+              [label]="term.label + ' average'"
+              [tone]="term.averageScore >= 75 ? 'green' : 'blue'"
+            />
+          </li>
+          }
+        </ul>
+      </school-hub-dashboard-card>
+    </aside>
+  </div>
+</div>
+}
