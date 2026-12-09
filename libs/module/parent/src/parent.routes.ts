@@ -3,7 +3,13 @@ import { Parent } from './parent';
 import { ParentLayoutComponent } from './parent-layout';
 import { PARENT_PAGES } from './parent-pages.config';
 
-const IMPLEMENTED_PATHS = new Set(['dashboard', 'progress', 'reports']);
+const IMPLEMENTED_PATHS = new Set([
+  'dashboard',
+  'progress',
+  'reports',
+  'assignments',
+  'attendance',
+]);
 
 export const parentRoutes: Routes = [
   {
@@ -40,6 +46,24 @@ export const parentRoutes: Routes = [
         loadComponent: () =>
           import('./reports/parent-reports').then(
             (m) => m.ParentReportsComponent,
+          ),
+      },
+      {
+        path: 'assignments',
+        title: 'Assignments & Homework | SchoolHub',
+        data: { page: PARENT_PAGES[3] },
+        loadComponent: () =>
+          import('./assignments/parent-assignments').then(
+            (m) => m.ParentAssignmentsComponent,
+          ),
+      },
+      {
+        path: 'attendance',
+        title: 'Attendance & Timetable | SchoolHub',
+        data: { page: PARENT_PAGES[4] },
+        loadComponent: () =>
+          import('./attendance/parent-attendance').then(
+            (m) => m.ParentAttendanceComponent,
           ),
       },
       ...PARENT_PAGES.filter((page) => !IMPLEMENTED_PATHS.has(page.path)).map(

@@ -1,0 +1,400 @@
+@use '../../../../shared/ui-elements/src/styles/typography' as typography;
+
+:host {
+  display: block;
+}
+
+.parent-attendance-page {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.attendance-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.attendance-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 360px;
+  align-items: start;
+  gap: 20px;
+}
+
+.attendance-primary,
+.attendance-aside {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  min-width: 0;
+}
+
+.selected-day-note {
+  margin: 12px 0 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #f5f8ff;
+  border: 1px solid #dbeafe;
+  color: #1e3a8a;
+  font-size: typography.$caption;
+
+  i {
+    font-size: 16px;
+    color: #2563eb;
+    flex-shrink: 0;
+  }
+}
+
+.section-filter {
+  margin-bottom: 14px;
+}
+
+.timetable-list,
+.logs-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.timetable-item {
+  display: grid;
+  grid-template-columns: 155px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px 16px;
+  padding: 12px 14px;
+  border: 1px solid #e6ecf5;
+  border-radius: 12px;
+  background: #fafcff;
+
+  &.highlight {
+    border-color: #93c5fd;
+    background: #f2f7ff;
+  }
+}
+
+.slot-day-time {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+
+  strong {
+    font-size: typography.$caption;
+    color: #182031;
+  }
+}
+
+.slot-day {
+  font-size: 11.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: #2563eb;
+}
+
+.slot-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+
+  strong {
+    font-size: typography.$body;
+    color: #111827;
+  }
+
+  span {
+    font-size: typography.$caption;
+    color: #5b677d;
+  }
+}
+
+.slot-title-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.empty-row {
+  padding: 18px;
+  text-align: center;
+  color: #64748b;
+  font-size: typography.$caption;
+}
+
+.log-item {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px 14px;
+  border: 1px solid #e6ecf5;
+  border-radius: 12px;
+  background: #ffffff;
+}
+
+.log-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+
+  strong {
+    display: block;
+    font-size: typography.$body;
+    color: #111827;
+  }
+}
+
+.log-checkin {
+  display: block;
+  margin-top: 2px;
+  font-size: typography.$caption;
+  color: #64748b;
+}
+
+.log-note {
+  margin: 0;
+  font-size: typography.$caption;
+  color: #334155;
+  line-height: 1.5;
+}
+
+.absence-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+
+  label {
+    font-size: typography.$caption;
+    font-weight: 600;
+    color: #334155;
+  }
+
+  input,
+  select,
+  textarea {
+    width: 100%;
+    padding: 9px 11px;
+    border: 1px solid #d5dfee;
+    border-radius: 9px;
+    background: #ffffff;
+    color: #182031;
+    font-size: typography.$body;
+    font-family: inherit;
+
+    &:focus {
+      outline: 2px solid #0866ff;
+      outline-offset: 1px;
+    }
+  }
+}
+
+.form-error {
+  margin: 0;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: #fef2f2;
+  color: #b91c1c;
+  font-size: typography.$caption;
+}
+
+.form-success {
+  margin: 0;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: #ecfdf5;
+  color: #15803d;
+  font-size: typography.$caption;
+}
+
+.submit-btn {
+  min-height: 40px;
+  padding: 8px 14px;
+  border: 0;
+  border-radius: 10px;
+  background: #0866ff;
+  color: #ffffff;
+  font-size: typography.$body;
+  font-weight: 600;
+  cursor: pointer;
+
+  &:hover {
+    background: #0654d4;
+  }
+}
+
+.storage-disclaimer {
+  margin: 0;
+  font-size: 12px;
+  color: #64748b;
+  line-height: 1.45;
+}
+
+.saved-notices {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid #e6ecf5;
+
+  h3 {
+    margin: 0 0 10px;
+    font-size: typography.$body;
+    font-weight: 700;
+    color: #182031;
+  }
+
+  ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  li {
+    padding: 10px 12px;
+    border: 1px solid #e6ecf5;
+    border-radius: 10px;
+    background: #fafcff;
+
+    p {
+      margin: 4px 0;
+      font-size: typography.$caption;
+      color: #334155;
+      line-height: 1.45;
+    }
+  }
+}
+
+.saved-notice-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+
+  strong {
+    font-size: typography.$caption;
+    color: #182031;
+  }
+}
+
+.remove-btn {
+  border: 0;
+  background: transparent;
+  color: #dc2626;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 0;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+.saved-meta {
+  font-size: 11.5px;
+  color: #64748b;
+}
+
+.message-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 38px;
+  margin-top: 12px;
+  padding: 8px 14px;
+  border-radius: 9px;
+  background: #eef4ff;
+  border: 1px solid #dbeafe;
+  color: #1d4ed8;
+  font-size: typography.$body;
+  font-weight: 600;
+  text-decoration: none;
+
+  &:hover {
+    background: #dbeafe;
+  }
+}
+
+:host-context(.dark) {
+  .timetable-item,
+  .log-item,
+  .saved-notices li,
+  .form-field input,
+  .form-field select,
+  .form-field textarea {
+    background: #131e36;
+    border-color: #24324d;
+    color: #e2e8f0;
+  }
+
+  .timetable-item.highlight {
+    background: #162a4c;
+    border-color: #3b82f6;
+  }
+
+  .slot-day-time strong,
+  .slot-copy strong,
+  .log-head strong,
+  .saved-notices h3,
+  .saved-notice-top strong {
+    color: #f1f5f9;
+  }
+
+  .slot-copy span,
+  .log-checkin,
+  .log-note,
+  .form-field label,
+  .storage-disclaimer,
+  .saved-notices li p,
+  .saved-meta {
+    color: #9fb0c9;
+  }
+
+  .selected-day-note {
+    background: #152440;
+    border-color: #29406b;
+    color: #bfdbfe;
+  }
+
+  .message-link {
+    background: #152440;
+    border-color: #29406b;
+    color: #93c5fd;
+  }
+}
+
+@media (max-width: 1180px) {
+  .attendance-kpi-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .attendance-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .attendance-kpi-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .timetable-item {
+    grid-template-columns: 1fr;
+  }
+}

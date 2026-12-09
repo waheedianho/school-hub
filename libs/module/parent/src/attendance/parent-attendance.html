@@ -1,0 +1,255 @@
+@if (activeChild(); as child) {
+<div class="parent-attendance-page">
+  <!-- KPI Row -->
+  <section class="attendance-kpi-grid" aria-label="Attendance summary">
+    <school-hub-summary-stat
+      title="Term Attendance"
+      [value]="child.attendanceRate + '%'"
+      [description]="
+        child.attendanceRate >= 85
+          ? 'Meets 85% exam threshold'
+          : 'Below 85% minimum'
+      "
+      icon="ri-calendar-check-line"
+      [tone]="child.attendanceRate >= 90 ? 'green' : 'orange'"
+    />
+    <school-hub-summary-stat
+      title="Days Present"
+      [value]="attendance().daysPresent + ' / ' + attendance().totalSchoolDays"
+      description="Recorded school days this term"
+      icon="ri-user-follow-line"
+      tone="blue"
+    />
+    <school-hub-summary-stat
+      title="Absences &amp; Late"
+      [value]="attendance().absentDays + attendance().lateDays"
+      [description]="
+        attendance().absentDays + ' absent · ' + attendance().lateDays + ' late'
+      "
+      icon="ri-time-line"
+      [tone]="attendance().absentDays > 2 ? 'orange' : 'teal'"
+    />
+    <school-hub-summary-stat
+      title="Live Classes"
+      [value]="attendance().liveClassesThisWeek"
+      description="Scheduled online sessions this week"
+      icon="ri-video-on-line"
+      tone="purple"
+    />
+  </section>
+
+  <div class="attendance-layout">
+    <div class="attendance-primary">
+      <!-- Weekly Strip -->
+      <school-hub-dashboard-card
+        [title]="child.firstName + '’s Week at a Glance'"
+        subtitle="Select a school day to inspect roll-call details"
+        icon="ri-calendar-2-line"
+        tone="blue"
+        [compact]="true"
+      >
+        <school-hub-activity-week
+          [days]="attendance().weekStrip"
+          (selected)="onWeekDaySelected($event)"
+        />
+        @if (selectedWeekDayInfo(); as dayInfo) {
+        <p class="selected-day-note" role="status">
+          <i class="ri-information-line" aria-hidden="true"></i>
+          <span>{{ dayInfo.description }}</span>
+        </p>
+        }
+      </school-hub-dashboard-card>
+
+      <!-- Class Timetable & Live Classes -->
+      <school-hub-dashboard-card
+        title="Class Timetable &amp; Live Classes"
+        subtitle="Live classrooms are joined inside the Learner portal"
+        icon="ri-live-line"
+        tone="purple"
+        [compact]="true"
+      >
+        <div class="section-filter">
+          <school-hub-filter-tabs
+            [tabs]="dayFilterTabs"
+            [active]="dayFilter()"
+            panelId="timetable-panel"
+            label="Filter timetable by weekday"
+            appearance="pills"
+            (changed)="onDayFilterChanged($event)"
+          />
+        </div>
+
+        <ul id="timetable-panel" class="timetable-list">
+          @for (slot of filteredTimetable(); track slot.id) {
+          <li class="timetable-item" [class.highlight]="slot.isNextLive">
+            <div class="slot-day-time">
+              <span class="slot-day">{{ slot.day }}</span>
+              <strong>{{ slot.timeRange }}</strong>
+            </div>
+            <div class="slot-copy">
+              <div class="slot-title-row">
+                <strong>{{ slot.subject }}</strong>
+                @if (slot.isNextLive) {
+                <school-hub-status-badge label="Next Live" tone="blue" />
+                }
+              </div>
+              <span>{{ slot.teacher }} · {{ slot.locationOrPlatform }}</span>
+            </div>
+            <school-hub-status-badge
+              [label]="slot.mode"
+              [tone]="slot.mode === 'Live Online' ? 'purple' : 'neutral'"
+            />
+          </li>
+          } @empty {
+          <li class="empty-row">No sessions scheduled for this day.</li>
+          }
+        </ul>
+      </school-hub-dashboard-card>
+
+      <!-- Attendance Roll-Call Log -->
+      <school-hub-dashboard-card
+        title="Attendance History"
+        subtitle="Daily morning roll-call records and excuse notes"
+        icon="ri-file-list-3-line"
+        tone="teal"
+        [compact]="true"
+      >
+        <div class="section-filter">
+          <school-hub-filter-tabs
+            [tabs]="logFilterTabs()"
+            [active]="logFilter()"
+            panelId="attendance-logs-panel"
+            label="Filter attendance logs"
+            appearance="pills"
+            (changed)="onLogFilterChanged($event)"
+          />
+        </div>
+
+        <ul id="attendance-logs-panel" class="logs-list">
+          @for (entry of filteredLogs(); track entry.id) {
+          <li class="log-item">
+            <div class="log-head">
+              <div>
+                <strong>{{ entry.dayLabel }}</strong>
+                <span class="log-checkin">
+                  Check-in: {{ entry.checkInTime }} · {{ entry.sessionSummary }}
+                </span>
+              </div>
+              <school-hub-status-badge
+                [label]="entry.status"
+                [tone]="entry.tone"
+              />
+            </div>
+            <p class="log-note">{{ entry.note }}</p>
+          </li>
+          }
+        </ul>
+      </school-hub-dashboard-card>
+    </div>
+
+    <!-- Right Column: Absence Notice Form & Policy -->
+    <aside class="attendance-aside" aria-label="Absence notice and policy">
+      <school-hub-dashboard-card
+        title="Report Planned Absence"
+        subtitle="Log an upcoming clinic or family absence note"
+        icon="ri-mail-send-line"
+        tone="orange"
+        [compact]="true"
+      >
+        <form class="absence-form" (submit)="submitAbsenceNotice($event)">
+          <div class="form-field">
+            <label for="absence-date">Absence Date</label>
+            <input
+              id="absence-date"
+              type="date"
+              [value]="noticeDate()"
+              (input)="onDateInput($event)"
+              required
+            />
+          </div>
+
+          <div class="form-field">
+            <label for="absence-reason">Reason</label>
+            <select
+              id="absence-reason"
+              [value]="noticeReason()"
+              (change)="onReasonChange($event)"
+            >
+              @for (reason of reasonOptions; track reason) {
+              <option [value]="reason">{{ reason }}</option>
+              }
+            </select>
+          </div>
+
+          <div class="form-field">
+            <label for="absence-notes">Details for Class Teacher</label>
+            <textarea
+              id="absence-notes"
+              rows="3"
+              placeholder="e.g. Morning dental clinic appointment; returning before noon..."
+              [value]="noticeNotes()"
+              (input)="onNotesInput($event)"
+              required
+            ></textarea>
+          </div>
+
+          @if (formError(); as err) {
+          <p class="form-error" role="alert">{{ err }}</p>
+          } @if (formFeedback(); as msg) {
+          <p class="form-success" role="status">{{ msg }}</p>
+          }
+
+          <button type="submit" class="submit-btn">Save Absence Notice</button>
+
+          <p class="storage-disclaimer">
+            Saved locally on this device for preview. Direct delivery to the
+            school attendance desk requires a connected messaging API.
+          </p>
+        </form>
+
+        @if (childNotices().length > 0) {
+        <div class="saved-notices">
+          <h3>Saved Notices ({{ childNotices().length }})</h3>
+          <ul>
+            @for (notice of childNotices(); track notice.id) {
+            <li>
+              <div class="saved-notice-top">
+                <strong>{{ notice.date }} · {{ notice.reasonCategory }}</strong>
+                <button
+                  type="button"
+                  class="remove-btn"
+                  [attr.aria-label]="'Remove absence notice for ' + notice.date"
+                  (click)="removeNotice(notice.id)"
+                >
+                  Remove
+                </button>
+              </div>
+              <p>{{ notice.notes }}</p>
+              <span class="saved-meta">{{ notice.deliveryMode }}</span>
+            </li>
+            }
+          </ul>
+        </div>
+        }
+      </school-hub-dashboard-card>
+
+      <school-hub-dashboard-card
+        title="Attendance Policy"
+        icon="ri-shield-user-line"
+        tone="blue"
+        [compact]="true"
+      >
+        <school-hub-feedback-note
+          title="85% Minimum Requirement"
+          icon="ri-information-line"
+          tone="blue"
+          body="Learners must maintain at least 85% term attendance for continuous examination eligibility. Contact the class teacher early if an extended medical absence is expected."
+        />
+        <a class="message-link" routerLink="/parent/messages">
+          Message {{ child.classTeacher }}
+        </a>
+      </school-hub-dashboard-card>
+    </aside>
+  </div>
+</div>
+}

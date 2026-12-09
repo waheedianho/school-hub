@@ -1,0 +1,223 @@
+@if (activeChild(); as child) {
+<div class="parent-assignments-page">
+  <!-- Summary KPIs -->
+  <section class="assignments-kpi-grid" aria-label="Homework summary metrics">
+    <school-hub-summary-stat
+      title="Due & Pending"
+      [value]="duePendingCount()"
+      description="Tasks requiring completion"
+      icon="ri-time-line"
+      [tone]="duePendingCount() > 0 ? 'orange' : 'green'"
+    />
+    <school-hub-summary-stat
+      title="Overdue / Missing"
+      [value]="overdueCount()"
+      description="Past target check-in date"
+      icon="ri-error-warning-line"
+      [tone]="overdueCount() > 0 ? 'red' : 'green'"
+    />
+    <school-hub-summary-stat
+      title="Submitted & Graded"
+      [value]="completedCount()"
+      description="Completed work this term"
+      icon="ri-checkbox-circle-line"
+      tone="blue"
+    />
+    <school-hub-summary-stat
+      title="Completion Rate"
+      [value]="completionRate() + '%'"
+      [description]="child.firstName + '’s task completion'"
+      icon="ri-award-line"
+      [tone]="completionRate() >= 75 ? 'green' : 'purple'"
+    />
+  </section>
+
+  <!-- Filter Controls -->
+  <section class="filter-toolbar" aria-label="Filter assignments">
+    <school-hub-filter-tabs
+      [tabs]="statusTabs()"
+      [active]="statusFilter()"
+      panelId="assignments-list-panel"
+      label="Filter by assignment status"
+      appearance="pills"
+      (changed)="onStatusChanged($event)"
+    />
+
+    <div class="toolbar-inputs">
+      <label class="subject-select-wrap" for="assignments-subject-filter">
+        <span class="sr-only">Subject</span>
+        <select
+          id="assignments-subject-filter"
+          class="subject-select"
+          [value]="subjectFilter()"
+          (change)="onSubjectChanged($event)"
+        >
+          <option value="all">All Subjects</option>
+          @for (subj of subjects(); track subj.id) {
+          <option [value]="subj.id">{{ subj.name }}</option>
+          }
+        </select>
+      </label>
+
+      <label class="search-wrap" for="assignments-search">
+        <i class="ri-search-line" aria-hidden="true"></i>
+        <input
+          id="assignments-search"
+          type="search"
+          class="search-input"
+          placeholder="Search tasks or teachers..."
+          aria-label="Search assignments"
+          [value]="searchQuery()"
+          (input)="onSearchInput($event)"
+        />
+      </label>
+
+      @if (statusFilter() !== 'all' || subjectFilter() !== 'all' ||
+      searchQuery()) {
+      <button type="button" class="clear-btn" (click)="clearFilters()">
+        Reset
+      </button>
+      }
+    </div>
+  </section>
+
+  <!-- Master-Detail Assignments Layout -->
+  <div id="assignments-list-panel" class="assignments-layout">
+    <!-- Task List -->
+    <section class="tasks-column" aria-label="Assignments list">
+      @for (task of filteredAssignments(); track task.id) {
+      <button
+        type="button"
+        class="task-card"
+        [class.active]="selectedAssignment()?.id === task.id"
+        [attr.aria-pressed]="selectedAssignment()?.id === task.id"
+        (click)="selectAssignment(task.id)"
+      >
+        <div class="task-card-top">
+          <span class="task-type-pill">{{ task.type }}</span>
+          <school-hub-status-badge [label]="task.status" [tone]="task.tone" />
+        </div>
+
+        <strong class="task-title">{{ task.title }}</strong>
+
+        <div class="task-meta">
+          <span>{{ task.subject }} · {{ task.teacher }}</span>
+          <span>{{ task.submittedAt ?? task.dueDate }}</span>
+        </div>
+
+        <div class="task-card-footer">
+          @if (task.scoreLabel) {
+          <span class="score-chip">{{ task.scoreLabel }}</span>
+          } @if (homeChecks()[task.id]) {
+          <span class="home-checked-chip">
+            <i class="ri-home-heart-line" aria-hidden="true"></i>
+            Reviewed at home
+          </span>
+          }
+        </div>
+      </button>
+      } @empty {
+      <div class="empty-tasks">
+        <i class="ri-inbox-line" aria-hidden="true"></i>
+        <strong>No assignments match your filter</strong>
+        <p>Try clearing the search query or selecting another status.</p>
+        <button type="button" class="clear-btn" (click)="clearFilters()">
+          Show all tasks
+        </button>
+      </div>
+      }
+    </section>
+
+    <!-- Selected Task Detail -->
+    <aside class="detail-column" aria-label="Assignment details">
+      @if (selectedAssignment(); as task) {
+      <school-hub-dashboard-card
+        [title]="task.title"
+        [subtitle]="task.subject + ' · ' + task.type + ' · ' + task.teacher"
+        icon="ri-clipboard-line"
+        [tone]="task.tone"
+        [compact]="true"
+      >
+        <school-hub-status-badge
+          card-action
+          [label]="task.status"
+          [tone]="task.tone"
+        />
+
+        <div class="detail-body">
+          <dl class="detail-dates">
+            <div>
+              <dt>Assigned</dt>
+              <dd>{{ task.assignedDate }}</dd>
+            </div>
+            <div>
+              <dt>{{ task.submittedAt ? 'Submitted' : 'Due Date' }}</dt>
+              <dd>{{ task.submittedAt ?? task.dueDate }}</dd>
+            </div>
+            @if (task.scoreLabel) {
+            <div>
+              <dt>Score</dt>
+              <dd class="score-value">{{ task.scoreLabel }}</dd>
+            </div>
+            }
+          </dl>
+
+          <section class="detail-section" aria-label="Task instructions">
+            <h3>Instructions</h3>
+            <p>{{ task.instructions }}</p>
+          </section>
+
+          @if (task.teacherFeedback) {
+          <school-hub-feedback-note
+            title="Teacher’s Graded Feedback"
+            icon="ri-chat-check-line"
+            tone="green"
+            [body]="task.teacherFeedback"
+          />
+          }
+
+          <school-hub-feedback-note
+            title="How to Support at Home"
+            icon="ri-lightbulb-line"
+            tone="blue"
+            [body]="task.homeSupportTip"
+          />
+
+          <div class="guardian-check-box">
+            <div class="check-copy">
+              <strong>Parent Home Review</strong>
+              <span
+                >Saved on this device only — learner work is submitted in the
+                Learner portal.</span
+              >
+            </div>
+            <button
+              type="button"
+              class="check-toggle-btn"
+              [class.checked]="isCheckedAtHome()"
+              [attr.aria-pressed]="isCheckedAtHome()"
+              (click)="toggleCheckedAtHome()"
+            >
+              <i
+                [class]="
+                  isCheckedAtHome()
+                    ? 'ri-checkbox-circle-fill'
+                    : 'ri-checkbox-blank-circle-line'
+                "
+                aria-hidden="true"
+              ></i>
+              {{ isCheckedAtHome() ? 'Reviewed at Home' : 'Mark Reviewed' }}
+            </button>
+          </div>
+
+          <a class="message-teacher-link" routerLink="/parent/messages">
+            <i class="ri-mail-send-line" aria-hidden="true"></i>
+            Message {{ task.teacher }}
+          </a>
+        </div>
+      </school-hub-dashboard-card>
+      }
+    </aside>
+  </div>
+</div>
+}
