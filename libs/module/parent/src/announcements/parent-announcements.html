@@ -1,0 +1,147 @@
+@if (activeChild(); as child) {
+<div class="parent-announcements-page">
+  <!-- Filter & Action Toolbar -->
+  <section class="announcements-toolbar" aria-label="Filter announcements">
+    <school-hub-filter-tabs
+      [tabs]="categoryTabs()"
+      [active]="categoryFilter()"
+      panelId="announcements-panel"
+      label="Filter circulars by category"
+      appearance="pills"
+      (changed)="onCategoryChanged($event)"
+    />
+
+    <div class="toolbar-right">
+      <label class="search-wrap" for="announcements-search">
+        <i class="ri-search-line" aria-hidden="true"></i>
+        <input
+          id="announcements-search"
+          type="search"
+          placeholder="Search circulars..."
+          aria-label="Search announcements"
+          [value]="searchQuery()"
+          (input)="onSearchInput($event)"
+        />
+      </label>
+
+      @if (unreadCount() > 0) {
+      <button type="button" class="mark-all-btn" (click)="markAllRead()">
+        Mark all read ({{ unreadCount() }})
+      </button>
+      }
+    </div>
+  </section>
+
+  <!-- Master-Detail Reader -->
+  <div id="announcements-panel" class="announcements-layout">
+    <section class="notices-column" aria-label="School circulars list">
+      @for (item of filteredAnnouncements(); track item.id) {
+      <button
+        type="button"
+        class="notice-card"
+        [class.active]="selectedAnnouncement()?.id === item.id"
+        [class.unread]="!isRead(item.id)"
+        [attr.aria-pressed]="selectedAnnouncement()?.id === item.id"
+        (click)="selectAnnouncement(item.id)"
+      >
+        <div class="notice-card-top">
+          <div class="notice-badges">
+            <school-hub-status-badge
+              [label]="item.category"
+              [tone]="item.tone"
+            />
+            @if (item.priority !== 'Normal') {
+            <school-hub-status-badge
+              [label]="item.priority"
+              [tone]="item.priority === 'Urgent' ? 'red' : 'orange'"
+            />
+            }
+          </div>
+          @if (!isRead(item.id)) {
+          <span class="unread-dot" aria-label="Unread notice"></span>
+          }
+        </div>
+
+        <strong class="notice-title">{{ item.title }}</strong>
+        <p class="notice-summary">{{ item.summary }}</p>
+
+        <div class="notice-meta">
+          <span>{{ item.audienceLabel }}</span>
+          <time>{{ item.publishedAt }}</time>
+        </div>
+      </button>
+      } @empty {
+      <div class="empty-notices">
+        <i class="ri-megaphone-line" aria-hidden="true"></i>
+        <strong>No circulars match your filter</strong>
+        <p>
+          Clear your search query to view notices for {{ child.firstName }}.
+        </p>
+      </div>
+      }
+    </section>
+
+    <aside class="reader-column" aria-label="Circular details">
+      @if (selectedAnnouncement(); as selected) {
+      <school-hub-dashboard-card
+        [title]="selected.title"
+        [subtitle]="selected.sentBy + ' · ' + selected.publishedAt"
+        icon="ri-megaphone-line"
+        [tone]="selected.tone"
+        [compact]="true"
+      >
+        <school-hub-status-badge
+          card-action
+          [label]="isRead(selected.id) ? 'Read' : 'Unread'"
+          [tone]="isRead(selected.id) ? 'green' : 'blue'"
+        />
+
+        <div class="reader-body">
+          <div class="reader-meta-bar">
+            <span>Audience: <strong>{{ selected.audienceLabel }}</strong></span>
+            <div class="channel-chips">
+              @for (ch of selected.channels; track ch) {
+              <span class="channel-chip">{{ ch }}</span>
+              }
+            </div>
+          </div>
+
+          <div class="circular-text">{{ selected.body }}</div>
+
+          @if (downloadNotice(); as dlMsg) {
+          <p class="download-status" role="status">{{ dlMsg }}</p>
+          }
+
+          <div class="reader-actions">
+            @if (!isRead(selected.id)) {
+            <button
+              type="button"
+              class="btn-secondary"
+              (click)="markRead(selected.id)"
+            >
+              <i class="ri-check-line" aria-hidden="true"></i>
+              Mark as Read
+            </button>
+            } @if (selected.attachmentName) {
+            <button
+              type="button"
+              class="btn-secondary"
+              (click)="downloadAttachment(selected)"
+            >
+              <i class="ri-attachment-2" aria-hidden="true"></i>
+              Download {{ selected.attachmentName }}
+            </button>
+            } @if (selected.actionRoute && selected.actionLabel) {
+            <a class="btn-primary" [routerLink]="selected.actionRoute">
+              {{ selected.actionLabel }}
+              <i class="ri-arrow-right-line" aria-hidden="true"></i>
+            </a>
+            }
+          </div>
+        </div>
+      </school-hub-dashboard-card>
+      }
+    </aside>
+  </div>
+</div>
+}

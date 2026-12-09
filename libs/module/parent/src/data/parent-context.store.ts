@@ -170,6 +170,34 @@ export class ParentContextStore {
     return true;
   }
 
+  /**
+   * Synchronizes unread message counts for a linked child across layout badges.
+   */
+  updateUnreadMessagesCount(childId: string, unreadCount: number): void {
+    const clamped = Math.max(0, Math.floor(unreadCount));
+    this.childrenState.update((list) =>
+      list.map((child) =>
+        child.id === childId
+          ? { ...child, unreadMessagesCount: clamped }
+          : child,
+      ),
+    );
+  }
+
+  /**
+   * Synchronizes pending consent counts for a linked child across layout badges.
+   */
+  updatePendingConsentsCount(childId: string, pendingCount: number): void {
+    const clamped = Math.max(0, Math.floor(pendingCount));
+    this.childrenState.update((list) =>
+      list.map((child) =>
+        child.id === childId
+          ? { ...child, pendingConsentsCount: clamped }
+          : child,
+      ),
+    );
+  }
+
   private restoreInitialChildId(): string {
     const fallbackId = LINKED_CHILDREN_DATA[0]?.id ?? '';
     if (!isPlatformBrowser(this.platformId)) {
