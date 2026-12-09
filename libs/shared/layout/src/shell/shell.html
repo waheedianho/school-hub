@@ -29,6 +29,7 @@
   }
 
   <div class="main-content" [class.active]="isSidebarHidden">
+    <ng-content select="[shellContextBar]"></ng-content>
     <router-outlet></router-outlet>
     <school-hub-footer></school-hub-footer>
   </div>

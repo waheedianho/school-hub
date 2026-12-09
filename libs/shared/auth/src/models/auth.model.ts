@@ -18,7 +18,7 @@ export const USER_ROLE_LABELS: Record<UserRole, string> = {
 export const ROLE_ROUTE_PREFIXES: Record<UserRole, string> = {
   student: '/student',
   teacher: '/teacher',
-  parent: '/parent',
+  parent: '/parent/dashboard',
   school_admin: '/school-admin',
   super_admin: '/super-admin',
 };
@@ -26,7 +26,7 @@ export const ROLE_ROUTE_PREFIXES: Record<UserRole, string> = {
 export const ROLE_HOME_ROUTES: Record<UserRole, string> = {
   student: '/student/dashboard',
   teacher: '/teacher/dashboard',
-  parent: '/parent',
+  parent: '/parent/dashboard',
   school_admin: '/school-admin/dashboard',
   super_admin: '/super-admin/dashboard',
 };
@@ -44,8 +44,8 @@ export const ROLE_PROFILE_ROUTES: Record<
     settingsRoute: '/teacher/settings',
   },
   parent: {
-    profileRoute: '/parent',
-    settingsRoute: '/parent',
+    profileRoute: '/parent/profile',
+    settingsRoute: '/parent/settings',
   },
   school_admin: {
     profileRoute: '/school-admin/settings',

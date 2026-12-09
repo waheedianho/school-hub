@@ -1,0 +1,97 @@
+import { expect, test } from '@playwright/test';
+
+const PARENT_PAGES = [
+  ['Dashboard', 'dashboard'],
+  ['Academic Progress', 'progress'],
+  ['Report Cards', 'reports'],
+  ['Assignments & Homework', 'assignments'],
+  ['Attendance & Timetable', 'attendance'],
+  ['Messages', 'messages'],
+  ['Announcements', 'announcements'],
+  ['Consents & Safeguarding', 'consents'],
+  ['Support & Meetings', 'meetings'],
+  ['School Calendar', 'calendar'],
+  ['Profile', 'profile'],
+  ['Settings', 'settings'],
+] as const;
+
+test('parent shell renders child switcher cleanly below header without overlap on desktop and mobile', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/parent');
+  await expect(page).toHaveURL('/parent/dashboard');
+
+  const header = page.locator('#header-area');
+  const pageHeader = page.locator('.parent-page-header');
+  const switcher = page.locator('.child-switcher-bar');
+  await expect(header).toBeVisible();
+  await expect(pageHeader).toBeVisible();
+  await expect(switcher).toBeVisible();
+
+  const headerBoxDesktop = await header.boundingBox();
+  const pageHeaderBoxDesktop = await pageHeader.boundingBox();
+  const switcherBoxDesktop = await switcher.boundingBox();
+  expect(headerBoxDesktop).not.toBeNull();
+  expect(pageHeaderBoxDesktop).not.toBeNull();
+  expect(switcherBoxDesktop).not.toBeNull();
+  expect(switcherBoxDesktop!.y).toBeGreaterThanOrEqual(
+    pageHeaderBoxDesktop!.y + pageHeaderBoxDesktop!.height,
+  );
+  expect(switcherBoxDesktop!.y).toBeGreaterThanOrEqual(
+    headerBoxDesktop!.y + headerBoxDesktop!.height + 8,
+  );
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  const headerBoxMobile = await header.boundingBox();
+  const pageHeaderBoxMobile = await pageHeader.boundingBox();
+  const switcherBoxMobile = await switcher.boundingBox();
+  expect(headerBoxMobile).not.toBeNull();
+  expect(pageHeaderBoxMobile).not.toBeNull();
+  expect(switcherBoxMobile).not.toBeNull();
+  expect(pageHeaderBoxMobile!.y).toBeGreaterThanOrEqual(
+    headerBoxMobile!.y + headerBoxMobile!.height + 8,
+  );
+  expect(switcherBoxMobile!.y).toBeGreaterThanOrEqual(
+    pageHeaderBoxMobile!.y + pageHeaderBoxMobile!.height,
+  );
+});
+
+test('parent sidebar navigates all pages and linked-child selection persists across reload', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/parent/dashboard');
+
+  const secondChild = page.getByRole('button', {
+    name: /Switch to Chidinma Okafor/i,
+  });
+  await secondChild.click();
+  await expect(secondChild).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('.child-switcher-bar')).toContainText(
+    'JSS3B/2023/014',
+  );
+
+  await page.reload();
+  await expect(
+    page.getByRole('button', { name: /Switch to Chidinma Okafor/i }),
+  ).toHaveAttribute('aria-pressed', 'true');
+
+  const navigation = page.getByRole('navigation', {
+    name: 'Portal navigation',
+  });
+  await expect(navigation.getByRole('link')).toHaveCount(PARENT_PAGES.length);
+
+  for (const [label, path] of PARENT_PAGES) {
+    await test.step(label, async () => {
+      const link = navigation.getByRole('link', { name: label });
+      await expect(link).toHaveAttribute('href', `/parent/${path}`);
+      await link.click();
+      await expect(page).toHaveURL(`/parent/${path}`);
+      await expect(
+        page.getByRole('heading', { name: label, exact: true }),
+      ).toBeVisible();
+      await expect(link).toHaveAttribute('aria-current', 'page');
+    });
+  }
+});

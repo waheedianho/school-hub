@@ -43,8 +43,8 @@ describe('App', () => {
   it('should render page for parent when url is /parent', async () => {
     const harness = await RouterTestingHarness.create('/parent');
     expect(
-      harness.routeNativeElement?.querySelector('p')?.textContent,
-    ).toContain('Parent works!');
+      harness.routeNativeElement?.querySelector('h1')?.textContent,
+    ).toContain('Dashboard');
   });
 
   it('should render page for teacher when url is /teacher', async () => {

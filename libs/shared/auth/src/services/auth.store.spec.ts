@@ -70,7 +70,7 @@ describe('AuthStore', () => {
 
     expect(store.switchRole('parent')).toBe(true);
     expect(store.activeRole()).toBe('parent');
-    expect(store.homeRoute()).toBe('/parent');
+    expect(store.homeRoute()).toBe('/parent/dashboard');
     expect(store.switchRole('super_admin')).toBe(false);
 
     await store.signOut();
