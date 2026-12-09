@@ -231,6 +231,71 @@ import {
   INITIAL_SUPPORT_TICKETS,
   INITIAL_SUPPORT_URGENT_ESCALATIONS,
 } from './super-admin-support.data';
+import {
+  ApprovalQueueItem,
+  CreateResourceFormData,
+  MostUsedResourceType,
+  RecentUploadActivity,
+  ResourceBottomMetric,
+  ResourceCategoryTab,
+  ResourceHealthCategory,
+  ResourceItem,
+  ResourceMetric,
+  ResourceStatus,
+} from './super-admin-resources.models';
+import {
+  INITIAL_APPROVAL_QUEUE,
+  INITIAL_MOST_USED_TYPES,
+  INITIAL_RECENT_UPLOAD_ACTIVITIES,
+  INITIAL_RESOURCE_BOTTOM_METRICS,
+  INITIAL_RESOURCE_HEALTH,
+  INITIAL_RESOURCE_METRICS,
+  INITIAL_RESOURCES,
+  INITIAL_UPLOAD_BOTTOM_METRICS,
+} from './super-admin-resources.data';
+import {
+  AcademicDefaultsSettings,
+  AccessSecuritySettings,
+  BackupMaintenanceSettings,
+  FeatureControlsSettings,
+  FileStorageSettings,
+  IntegrationsSettings,
+  NotificationSettings,
+  PlatformIdentitySettings,
+  RecentConfigChange,
+  SettingsBottomMetric,
+  SettingsTab,
+  SettingsTabId,
+  SettingsTopMetric,
+  SystemHealthItem,
+  SystemSettingsState,
+} from './super-admin-settings.models';
+import {
+  DEFAULT_SYSTEM_SETTINGS,
+  RECENT_CONFIG_CHANGES,
+  SETTINGS_BOTTOM_METRICS,
+  SYSTEM_HEALTH_ITEMS,
+  SYSTEM_SETTINGS_TABS,
+  SYSTEM_SETTINGS_TOP_METRICS,
+} from './super-admin-settings.data';
+import {
+  ActivityBreakdownSlice,
+  AuditEventStatus,
+  AuditLogItem,
+  AuditTab,
+  AuditTabId,
+  AuditTopMetric,
+  HighRiskAlert,
+  RecentConfigAudit,
+} from './super-admin-audit.models';
+import {
+  ACTIVITY_BREAKDOWN_SLICES,
+  AUDIT_TABS,
+  AUDIT_TOP_METRICS,
+  HIGH_RISK_ALERTS,
+  INITIAL_AUDIT_LOGS,
+  RECENT_CONFIG_AUDITS,
+} from './super-admin-audit.data';
 
 export type SchoolTab = 'all' | 'onboarding' | 'pending' | 'archived';
 
@@ -543,6 +608,81 @@ export class SuperAdminStore {
   readonly selectedSupportDateRange = signal<string>('May 1 – May 31, 2025');
   readonly supportCurrentPage = signal<number>(1);
   readonly supportPageSize = signal<number>(10);
+
+  // Resources Library Signals
+  readonly resourceMetrics = signal<ResourceMetric[]>(INITIAL_RESOURCE_METRICS);
+  readonly allResources = signal<ResourceItem[]>(INITIAL_RESOURCES);
+  readonly resourceBottomMetrics = signal<ResourceBottomMetric[]>(
+    INITIAL_RESOURCE_BOTTOM_METRICS,
+  );
+  readonly uploadBottomMetrics = signal<ResourceBottomMetric[]>(
+    INITIAL_UPLOAD_BOTTOM_METRICS,
+  );
+  readonly resourceHealthCategories = signal<ResourceHealthCategory[]>(
+    INITIAL_RESOURCE_HEALTH,
+  );
+  readonly approvalQueue = signal<ApprovalQueueItem[]>(INITIAL_APPROVAL_QUEUE);
+  readonly mostUsedResourceTypes = signal<MostUsedResourceType[]>(
+    INITIAL_MOST_USED_TYPES,
+  );
+  readonly recentUploadActivities = signal<RecentUploadActivity[]>(
+    INITIAL_RECENT_UPLOAD_ACTIVITIES,
+  );
+
+  readonly selectedResourceTab = signal<ResourceCategoryTab>('All Resources');
+  readonly resourceSearchQuery = signal<string>('');
+  readonly selectedResourceSchoolFilter = signal<string>('All Schools');
+  readonly selectedResourceSubjectFilter = signal<string>('All Subjects');
+  readonly selectedResourceClassFilter = signal<string>('All Class Levels');
+  readonly selectedResourceTypeFilter = signal<string>('All Resource Types');
+  readonly selectedResourceStatusFilter = signal<string>('All Statuses');
+  readonly selectedResourceDateRange = signal<string>('May 1 – May 31, 2025');
+  readonly resourceCurrentPage = signal<number>(1);
+  readonly resourcePageSize = signal<number>(10);
+
+  // System Settings Signals
+  readonly settingsTopMetrics = signal<SettingsTopMetric[]>(
+    SYSTEM_SETTINGS_TOP_METRICS,
+  );
+  readonly settingsTabs = signal<SettingsTab[]>(SYSTEM_SETTINGS_TABS);
+  readonly activeSettingsTab = signal<SettingsTabId>('general');
+  readonly systemSettings = signal<SystemSettingsState>(
+    DEFAULT_SYSTEM_SETTINGS,
+  );
+  readonly systemHealthItems = signal<SystemHealthItem[]>(SYSTEM_HEALTH_ITEMS);
+  readonly recentConfigChanges = signal<RecentConfigChange[]>(
+    RECENT_CONFIG_CHANGES,
+  );
+  readonly settingsBottomMetrics = signal<SettingsBottomMetric[]>(
+    SETTINGS_BOTTOM_METRICS,
+  );
+  readonly isSettingsSaving = signal<boolean>(false);
+  readonly lastSavedTimestamp = signal<string | null>(null);
+  readonly maintenanceModeEnabled = signal<boolean>(false);
+
+  // Audit Logs Signals
+  readonly auditTopMetrics = signal<AuditTopMetric[]>(AUDIT_TOP_METRICS);
+  readonly auditTabs = signal<AuditTab[]>(AUDIT_TABS);
+  readonly selectedAuditTab = signal<AuditTabId>('all');
+  readonly allAuditLogs = signal<AuditLogItem[]>(INITIAL_AUDIT_LOGS);
+  readonly auditSearchQuery = signal<string>('');
+  readonly selectedAuditSchoolFilter = signal<string>('All Schools');
+  readonly selectedAuditRoleFilter = signal<string>('All Roles');
+  readonly selectedAuditModuleFilter = signal<string>('All Modules');
+  readonly selectedAuditRiskFilter = signal<string>('All Levels');
+  readonly selectedAuditDateRange = signal<string>('May 1 – May 31, 2025');
+  readonly selectedAuditStatusFilter = signal<string>('All Status');
+  readonly auditCurrentPage = signal<number>(1);
+  readonly auditPageSize = signal<number>(10);
+  readonly auditSortField = signal<keyof AuditLogItem>('timestamp');
+  readonly auditSortDirection = signal<'asc' | 'desc'>('desc');
+  readonly activityBreakdownSlices = signal<ActivityBreakdownSlice[]>(
+    ACTIVITY_BREAKDOWN_SLICES,
+  );
+  readonly highRiskAlerts = signal<HighRiskAlert[]>(HIGH_RISK_ALERTS);
+  readonly recentConfigAudits =
+    signal<RecentConfigAudit[]>(RECENT_CONFIG_AUDITS);
+  readonly selectedAuditLogForDetail = signal<AuditLogItem | null>(null);
 
   // Computeds
   readonly attentionSchoolsCount = computed(
@@ -1305,6 +1445,197 @@ export class SuperAdminStore {
     return Math.max(
       1,
       Math.ceil(this.filteredSupportTickets().length / this.supportPageSize()),
+    );
+  });
+
+  // Resources Library Computeds
+  readonly filteredResources = computed(() => {
+    const tab = this.selectedResourceTab();
+    const query = this.resourceSearchQuery().trim().toLowerCase();
+    const schoolFilter = this.selectedResourceSchoolFilter();
+    const subjectFilter = this.selectedResourceSubjectFilter();
+    const classFilter = this.selectedResourceClassFilter();
+    const typeFilter = this.selectedResourceTypeFilter();
+    const statusFilter = this.selectedResourceStatusFilter();
+
+    return this.allResources().filter((res) => {
+      // Category Tab
+      if (tab !== 'All Resources' && res.category !== tab) {
+        return false;
+      }
+
+      // School Filter
+      if (schoolFilter !== 'All Schools') {
+        const matchesSchool =
+          res.source.toLowerCase().includes(schoolFilter.toLowerCase()) ||
+          (res.owner &&
+            res.owner.toLowerCase().includes(schoolFilter.toLowerCase()));
+        if (!matchesSchool) return false;
+      }
+
+      // Subject Filter
+      if (
+        subjectFilter !== 'All Subjects' &&
+        res.subject.toLowerCase() !== subjectFilter.toLowerCase()
+      ) {
+        return false;
+      }
+
+      // Class Filter
+      if (
+        classFilter !== 'All Class Levels' &&
+        res.classLevel.toLowerCase() !== classFilter.toLowerCase()
+      ) {
+        return false;
+      }
+
+      // Resource Type Filter
+      if (
+        typeFilter !== 'All Resource Types' &&
+        res.category.toLowerCase() !== typeFilter.toLowerCase()
+      ) {
+        return false;
+      }
+
+      // Status Filter
+      if (
+        statusFilter !== 'All Statuses' &&
+        res.status.toLowerCase() !== statusFilter.toLowerCase()
+      ) {
+        return false;
+      }
+
+      // Search Query
+      if (query) {
+        const matchesTitle = res.title.toLowerCase().includes(query);
+        const matchesDesc = res.description.toLowerCase().includes(query);
+        const matchesTopic = res.linkedTopic.toLowerCase().includes(query);
+        const matchesPack = res.linkedPack.toLowerCase().includes(query);
+        const matchesOwner = res.owner.toLowerCase().includes(query);
+        const matchesSource = res.source.toLowerCase().includes(query);
+        const matchesTags = res.tags
+          ? res.tags.some((t) => t.toLowerCase().includes(query))
+          : false;
+
+        if (
+          !matchesTitle &&
+          !matchesDesc &&
+          !matchesTopic &&
+          !matchesPack &&
+          !matchesOwner &&
+          !matchesSource &&
+          !matchesTags
+        ) {
+          return false;
+        }
+      }
+
+      return true;
+    });
+  });
+
+  readonly totalResourcesCount = computed(
+    () => this.filteredResources().length,
+  );
+
+  readonly paginatedResources = computed(() => {
+    const list = this.filteredResources();
+    const page = this.resourceCurrentPage();
+    const size = this.resourcePageSize();
+    const start = (page - 1) * size;
+    return list.slice(start, start + size);
+  });
+
+  readonly totalResourcePages = computed(() => {
+    return Math.max(
+      1,
+      Math.ceil(this.filteredResources().length / this.resourcePageSize()),
+    );
+  });
+
+  // Audit Logs Computeds
+  readonly filteredAuditLogs = computed(() => {
+    let logs = this.allAuditLogs();
+    const tab = this.selectedAuditTab();
+    const query = this.auditSearchQuery().toLowerCase().trim();
+    const school = this.selectedAuditSchoolFilter();
+    const role = this.selectedAuditRoleFilter();
+    const mod = this.selectedAuditModuleFilter();
+    const risk = this.selectedAuditRiskFilter();
+    const status = this.selectedAuditStatusFilter();
+
+    // Tab filter
+    if (tab === 'user-actions') {
+      logs = logs.filter(
+        (l) =>
+          l.module === 'Users' ||
+          l.action.toLowerCase().includes('user') ||
+          l.action.toLowerCase().includes('login'),
+      );
+    } else if (tab === 'security') {
+      logs = logs.filter((l) => l.module === 'Security');
+    } else if (tab === 'content') {
+      logs = logs.filter(
+        (l) => l.module === 'Curriculum' || l.module === 'Resources',
+      );
+    } else if (tab === 'assessments') {
+      logs = logs.filter((l) => l.module === 'Assessments');
+    } else if (tab === 'billing') {
+      logs = logs.filter((l) => l.module === 'Billing');
+    } else if (tab === 'settings') {
+      logs = logs.filter((l) => l.module === 'Settings');
+    }
+
+    // Dropdown filters
+    if (school !== 'All Schools') {
+      logs = logs.filter((l) => l.school === school);
+    }
+    if (role !== 'All Roles') {
+      logs = logs.filter((l) => l.actor.role === role);
+    }
+    if (mod !== 'All Modules') {
+      logs = logs.filter((l) => l.module === mod);
+    }
+    if (risk !== 'All Levels') {
+      logs = logs.filter((l) => l.riskLevel === risk);
+    }
+    if (status !== 'All Status') {
+      logs = logs.filter((l) => l.status === status);
+    }
+
+    // Search query
+    if (query) {
+      logs = logs.filter(
+        (l) =>
+          l.id.toLowerCase().includes(query) ||
+          l.action.toLowerCase().includes(query) ||
+          l.actor.name.toLowerCase().includes(query) ||
+          l.actor.role.toLowerCase().includes(query) ||
+          l.school.toLowerCase().includes(query) ||
+          l.ipAddress.toLowerCase().includes(query) ||
+          (l.details && l.details.toLowerCase().includes(query)),
+      );
+    }
+
+    return logs;
+  });
+
+  readonly totalAuditLogsCount = computed(
+    () => this.filteredAuditLogs().length,
+  );
+
+  readonly paginatedAuditLogs = computed(() => {
+    const list = this.filteredAuditLogs();
+    const page = this.auditCurrentPage();
+    const size = this.auditPageSize();
+    const start = (page - 1) * size;
+    return list.slice(start, start + size);
+  });
+
+  readonly totalAuditPages = computed(() => {
+    return Math.max(
+      1,
+      Math.ceil(this.filteredAuditLogs().length / this.auditPageSize()),
     );
   });
 
@@ -2435,5 +2766,341 @@ export class SuperAdminStore {
         };
       }),
     );
+  }
+
+  // Resources Library Actions
+  setResourceTab(tab: ResourceCategoryTab): void {
+    this.selectedResourceTab.set(tab);
+    this.resourceCurrentPage.set(1);
+  }
+
+  setResourceSearch(query: string): void {
+    this.resourceSearchQuery.set(query);
+    this.resourceCurrentPage.set(1);
+  }
+
+  setResourceSchoolFilter(school: string): void {
+    this.selectedResourceSchoolFilter.set(school);
+    this.resourceCurrentPage.set(1);
+  }
+
+  setResourceSubjectFilter(subject: string): void {
+    this.selectedResourceSubjectFilter.set(subject);
+    this.resourceCurrentPage.set(1);
+  }
+
+  setResourceClassFilter(cls: string): void {
+    this.selectedResourceClassFilter.set(cls);
+    this.resourceCurrentPage.set(1);
+  }
+
+  setResourceTypeFilter(type: string): void {
+    this.selectedResourceTypeFilter.set(type);
+    this.resourceCurrentPage.set(1);
+  }
+
+  setResourceStatusFilter(status: string): void {
+    this.selectedResourceStatusFilter.set(status);
+    this.resourceCurrentPage.set(1);
+  }
+
+  setResourceDateRange(range: string): void {
+    this.selectedResourceDateRange.set(range);
+  }
+
+  setResourcePage(page: number): void {
+    this.resourceCurrentPage.set(page);
+  }
+
+  setResourcePageSize(size: number): void {
+    this.resourcePageSize.set(size);
+    this.resourceCurrentPage.set(1);
+  }
+
+  createResource(form: CreateResourceFormData): void {
+    const now = new Date();
+    const dateStr = now.toLocaleDateString([], {
+      month: 'short',
+      day: 'numeric',
+      year: 'numeric',
+    });
+    const timeStr = now.toLocaleTimeString([], {
+      hour: '2-digit',
+      minute: '2-digit',
+    });
+
+    const newResource: ResourceItem = {
+      id: `RES-2025-${Math.floor(1000 + Math.random() * 9000)}`,
+      title: form.title,
+      description: form.description,
+      category: form.resourceType,
+      fileFormat: form.fileFormat || 'PDF',
+      fileSize: form.fileSize || '2.4 MB',
+      linkedPack: form.linkedPack,
+      linkedTopic: form.linkedTopic,
+      classLevel: form.classLevel,
+      subject: form.linkedSubject,
+      termWeek: form.termWeek || 'Term 1, Week 1',
+      source: 'Learno Content Team',
+      owner: form.author || 'Super Admin',
+      status: form.approvalStatus,
+      lastUpdated: dateStr,
+      lastUpdatedTime: timeStr,
+      usageCount: 0,
+      downloadsCount: 0,
+      audience: form.audience,
+      visibility: form.visibility,
+      downloadPermission: form.downloadPermission,
+      lowDataVersion: form.lowDataVersion,
+      language: form.language,
+      estimatedStudyTime: form.estimatedStudyTime,
+      version: form.version,
+      tags: form.tags,
+      author: form.author,
+      license: form.license,
+      publishDate: form.publishDate || dateStr,
+      reviewNotes: form.reviewNotes,
+    };
+
+    this.allResources.update((res) => [newResource, ...res]);
+  }
+
+  updateResourceStatus(resourceId: string, status: ResourceStatus): void {
+    const now = new Date();
+    const dateStr = now.toLocaleDateString([], {
+      month: 'short',
+      day: 'numeric',
+      year: 'numeric',
+    });
+    const timeStr = now.toLocaleTimeString([], {
+      hour: '2-digit',
+      minute: '2-digit',
+    });
+
+    this.allResources.update((resources) =>
+      resources.map((r) =>
+        r.id === resourceId
+          ? {
+              ...r,
+              status,
+              lastUpdated: dateStr,
+              lastUpdatedTime: timeStr,
+            }
+          : r,
+      ),
+    );
+  }
+
+  deleteResource(resourceId: string): void {
+    this.allResources.update((resources) =>
+      resources.filter((r) => r.id !== resourceId),
+    );
+  }
+
+  // System Settings Actions
+  setActiveSettingsTab(tabId: SettingsTabId): void {
+    this.activeSettingsTab.set(tabId);
+  }
+
+  updateSystemSettings(updates: Partial<SystemSettingsState>): void {
+    this.systemSettings.update((curr) => ({ ...curr, ...updates }));
+  }
+
+  updatePlatformIdentity(updates: Partial<PlatformIdentitySettings>): void {
+    this.systemSettings.update((curr) => ({
+      ...curr,
+      platformIdentity: { ...curr.platformIdentity, ...updates },
+    }));
+  }
+
+  updateAcademicDefaults(updates: Partial<AcademicDefaultsSettings>): void {
+    this.systemSettings.update((curr) => ({
+      ...curr,
+      academicDefaults: { ...curr.academicDefaults, ...updates },
+    }));
+  }
+
+  updateAccessSecurity(updates: Partial<AccessSecuritySettings>): void {
+    this.systemSettings.update((curr) => ({
+      ...curr,
+      accessSecurity: { ...curr.accessSecurity, ...updates },
+    }));
+  }
+
+  updateNotifications(updates: Partial<NotificationSettings>): void {
+    this.systemSettings.update((curr) => ({
+      ...curr,
+      notifications: { ...curr.notifications, ...updates },
+    }));
+  }
+
+  updateFileStorage(updates: Partial<FileStorageSettings>): void {
+    this.systemSettings.update((curr) => ({
+      ...curr,
+      fileStorage: { ...curr.fileStorage, ...updates },
+    }));
+  }
+
+  updateIntegrations(updates: Partial<IntegrationsSettings>): void {
+    this.systemSettings.update((curr) => ({
+      ...curr,
+      integrations: { ...curr.integrations, ...updates },
+    }));
+  }
+
+  updateFeatureControls(updates: Partial<FeatureControlsSettings>): void {
+    this.systemSettings.update((curr) => ({
+      ...curr,
+      featureControls: { ...curr.featureControls, ...updates },
+    }));
+  }
+
+  updateBackupMaintenance(updates: Partial<BackupMaintenanceSettings>): void {
+    this.systemSettings.update((curr) => ({
+      ...curr,
+      backupMaintenance: { ...curr.backupMaintenance, ...updates },
+    }));
+  }
+
+  saveSystemSettings(customChangeDescription?: string): void {
+    this.isSettingsSaving.set(true);
+    const now = new Date();
+    const timeStr = now.toLocaleTimeString([], {
+      hour: '2-digit',
+      minute: '2-digit',
+    });
+    const dateStr = now.toLocaleDateString([], {
+      month: 'short',
+      day: 'numeric',
+      year: 'numeric',
+    });
+
+    this.isSettingsSaving.set(false);
+    this.lastSavedTimestamp.set(`${dateStr} at ${timeStr}`);
+
+    const newChange: RecentConfigChange = {
+      id: `cfg-${Date.now()}`,
+      action:
+        customChangeDescription || 'Updated platform system configuration',
+      author: 'Super Admin',
+      timeAgo: 'Just now',
+      timestamp: now.toISOString(),
+      category: 'System',
+      details: 'Configuration saved and broadcast to all platform services.',
+    };
+
+    this.recentConfigChanges.update((changes) => [
+      newChange,
+      ...changes.slice(0, 8),
+    ]);
+  }
+
+  restoreDefaultSettings(): void {
+    this.systemSettings.set(
+      JSON.parse(JSON.stringify(DEFAULT_SYSTEM_SETTINGS)),
+    );
+    const now = new Date();
+    const newChange: RecentConfigChange = {
+      id: `cfg-${Date.now()}`,
+      action: 'Restored system default configuration',
+      author: 'Super Admin',
+      timeAgo: 'Just now',
+      timestamp: now.toISOString(),
+      category: 'System',
+      details:
+        'All non-critical configuration values reset to factory defaults.',
+    };
+    this.recentConfigChanges.update((changes) => [
+      newChange,
+      ...changes.slice(0, 8),
+    ]);
+  }
+
+  toggleMaintenanceMode(enabled?: boolean): void {
+    const nextVal =
+      enabled !== undefined ? enabled : !this.maintenanceModeEnabled();
+    this.maintenanceModeEnabled.set(nextVal);
+    this.settingsTopMetrics.update((metrics) =>
+      metrics.map((m) =>
+        m.id === 'maintenance-mode'
+          ? {
+              ...m,
+              value: nextVal ? 'On' : 'Off',
+              subtext: nextVal ? 'Platform in maintenance' : 'Platform is live',
+              statusColor: nextVal ? '#ef4444' : '#10b981',
+            }
+          : m,
+      ),
+    );
+  }
+
+  // Audit Logs Actions
+  setAuditTab(tabId: AuditTabId): void {
+    this.selectedAuditTab.set(tabId);
+    this.auditCurrentPage.set(1);
+  }
+
+  setAuditSearch(query: string): void {
+    this.auditSearchQuery.set(query);
+    this.auditCurrentPage.set(1);
+  }
+
+  setAuditSchoolFilter(school: string): void {
+    this.selectedAuditSchoolFilter.set(school);
+    this.auditCurrentPage.set(1);
+  }
+
+  setAuditRoleFilter(role: string): void {
+    this.selectedAuditRoleFilter.set(role);
+    this.auditCurrentPage.set(1);
+  }
+
+  setAuditModuleFilter(mod: string): void {
+    this.selectedAuditModuleFilter.set(mod);
+    this.auditCurrentPage.set(1);
+  }
+
+  setAuditRiskFilter(risk: string): void {
+    this.selectedAuditRiskFilter.set(risk);
+    this.auditCurrentPage.set(1);
+  }
+
+  setAuditDateRange(range: string): void {
+    this.selectedAuditDateRange.set(range);
+  }
+
+  setAuditStatusFilter(status: string): void {
+    this.selectedAuditStatusFilter.set(status);
+    this.auditCurrentPage.set(1);
+  }
+
+  setAuditPage(page: number): void {
+    this.auditCurrentPage.set(page);
+  }
+
+  setAuditPageSize(size: number): void {
+    this.auditPageSize.set(size);
+    this.auditCurrentPage.set(1);
+  }
+
+  setAuditSort(field: keyof AuditLogItem): void {
+    if (this.auditSortField() === field) {
+      this.auditSortDirection.set(
+        this.auditSortDirection() === 'asc' ? 'desc' : 'asc',
+      );
+    } else {
+      this.auditSortField.set(field);
+      this.auditSortDirection.set('desc');
+    }
+  }
+
+  updateAuditLogStatus(eventId: string, status: AuditEventStatus): void {
+    this.allAuditLogs.update((logs) =>
+      logs.map((log) => (log.id === eventId ? { ...log, status } : log)),
+    );
+  }
+
+  selectAuditLogForDetail(log: AuditLogItem | null): void {
+    this.selectedAuditLogForDetail.set(log);
   }
 }

@@ -1,4 +1,5 @@
-import { Component } from '@angular/core';
+import { Component, computed, inject } from '@angular/core';
+import { AuthStore } from '@school-hub/auth';
 import { ShellComponent, HeaderUser } from '@school-hub/layout';
 import { SCHOOL_ADMIN_SIDEBAR_SECTIONS } from './school-admin-sidebar.config';
 
@@ -11,14 +12,22 @@ import { SCHOOL_ADMIN_SIDEBAR_SECTIONS } from './school-admin-sidebar.config';
       [sidebarSections]="sidebarSections"
       [sidebarTheme]="'light'"
       [logoText]="'Learno'"
-      logoIcon="images/learner-logo.svg"
+      [schoolName]="schoolName()"
+      [schoolLogoUrl]="schoolLogoUrl()"
       variant="learner"
-      [user]="adminUser"
+      [user]="headerUser()"
     ></school-hub-shell>
   `,
 })
 export class SchoolAdminLayoutComponent {
+  private readonly authStore = inject(AuthStore);
+
   sidebarSections = SCHOOL_ADMIN_SIDEBAR_SECTIONS;
+
+  readonly schoolName = computed(
+    () => this.authStore.schoolName() ?? 'Learno International Academy',
+  );
+  readonly schoolLogoUrl = this.authStore.schoolLogoUrl;
 
   adminUser: HeaderUser = {
     name: 'School Admin',
@@ -27,4 +36,8 @@ export class SchoolAdminLayoutComponent {
     profileRoute: '/school-admin/settings',
     settingsRoute: '/school-admin/settings',
   };
+
+  readonly headerUser = computed(() =>
+    this.authStore.toHeaderUser(this.adminUser, 'school_admin'),
+  );
 }

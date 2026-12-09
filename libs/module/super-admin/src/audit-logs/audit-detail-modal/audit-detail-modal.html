@@ -1,0 +1,165 @@
+@if (log()) {
+<div
+  class="modal-backdrop"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="auditDetailTitle"
+>
+  <div class="modal-dialog">
+    <div class="modal-header">
+      <div class="header-left">
+        <div class="icon-wrap">
+          <span class="material-symbols-outlined">receipt_long</span>
+        </div>
+        <div>
+          <div class="title-row">
+            <h2 id="auditDetailTitle" class="modal-title">
+              Audit Event: {{ log()?.id }}
+            </h2>
+            <span
+              class="status-pill"
+              [class.success]="log()?.status === 'Success'"
+              [class.failed]="log()?.status === 'Failed'"
+              [class.reviewed]="log()?.status === 'Reviewed'"
+              [class.flagged]="log()?.status === 'Flagged'"
+            >
+              {{ log()?.status }}
+            </span>
+            <span
+              class="risk-pill"
+              [class.low]="log()?.riskLevel === 'Low'"
+              [class.medium]="log()?.riskLevel === 'Medium'"
+              [class.high]="log()?.riskLevel === 'High'"
+              [class.critical]="log()?.riskLevel === 'Critical'"
+            >
+              {{ log()?.riskLevel }} Risk
+            </span>
+          </div>
+          <p class="modal-subtitle">{{ log()?.timestamp }}</p>
+        </div>
+      </div>
+      <button
+        type="button"
+        class="close-btn"
+        (click)="onClose()"
+        aria-label="Close event details modal"
+      >
+        <span class="material-symbols-outlined">close</span>
+      </button>
+    </div>
+
+    <div class="modal-body">
+      <!-- Event Overview Grid -->
+      <div class="overview-grid">
+        <div class="detail-item">
+          <span class="detail-label">Action</span>
+          <span class="detail-value font-semibold">{{ log()?.action }}</span>
+        </div>
+
+        <div class="detail-item">
+          <span class="detail-label">Module / Subsystem</span>
+          <span class="detail-value">{{ log()?.module }}</span>
+        </div>
+
+        <div class="detail-item">
+          <span class="detail-label">Actor</span>
+          <div class="actor-row">
+            <div
+              class="actor-avatar"
+              [style.background-color]="log()?.actor?.avatarColor || '#2563eb'"
+            >
+              {{ log()?.actor?.initials }}
+            </div>
+            <div>
+              <span class="actor-name">{{ log()?.actor?.name }}</span>
+              <span class="actor-role">{{ log()?.actor?.role }}</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="detail-item">
+          <span class="detail-label">Institution Scope</span>
+          <span class="detail-value">{{ log()?.school }}</span>
+        </div>
+
+        <div class="detail-item">
+          <span class="detail-label">IP Address</span>
+          <span class="detail-value font-mono">{{ log()?.ipAddress }}</span>
+        </div>
+
+        <div class="detail-item">
+          <span class="detail-label">Geolocation</span>
+          <span class="detail-value"
+            >{{ log()?.geoLocation || 'Unknown Location' }}</span
+          >
+        </div>
+
+        <div class="detail-item">
+          <span class="detail-label">Session ID</span>
+          <span class="detail-value font-mono text-muted"
+            >{{ log()?.sessionId || 'sess_default_token' }}</span
+          >
+        </div>
+
+        <div class="detail-item">
+          <span class="detail-label">User Agent</span>
+          <span class="detail-value text-xs text-muted"
+            >{{ log()?.userAgent || 'Standard Web Browser' }}</span
+          >
+        </div>
+      </div>
+
+      <!-- Description / Details -->
+      @if (log()?.details) {
+      <div class="event-details-box">
+        <span class="box-title">Event Description & Notes</span>
+        <p class="box-text">{{ log()?.details }}</p>
+      </div>
+      }
+
+      <!-- Raw Payload Inspector -->
+      <div class="payload-box">
+        <div class="payload-header">
+          <span class="payload-title">Raw Telemetry & Audit Metadata</span>
+          <button type="button" class="copy-btn" (click)="copyPayload()">
+            <span class="material-symbols-outlined copy-icon">
+              {{ copiedJson ? 'done' : 'content_copy' }}
+            </span>
+            <span>{{ copiedJson ? 'Copied!' : 'Copy JSON' }}</span>
+          </button>
+        </div>
+        <pre class="payload-pre"><code>{{ rawJson }}</code></pre>
+      </div>
+    </div>
+
+    <div class="modal-footer">
+      <div class="footer-left">
+        @if (log()?.status !== 'Reviewed') {
+        <button
+          type="button"
+          class="btn btn-outline"
+          (click)="onMarkReviewed()"
+        >
+          <span class="material-symbols-outlined text-green">task_alt</span>
+          Mark as Reviewed
+        </button>
+        } @if (log()?.status !== 'Flagged') {
+        <button
+          type="button"
+          class="btn btn-outline"
+          (click)="onFlagInvestigation()"
+        >
+          <span class="material-symbols-outlined text-amber">flag</span>
+          Flag for Review
+        </button>
+        }
+      </div>
+      <div class="footer-right">
+        <button type="button" class="btn btn-primary" (click)="onClose()">
+          Close
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+}

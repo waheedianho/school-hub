@@ -1,0 +1,42 @@
+@use '../../../shared/ui-elements/src/styles/typography' as typography;
+
+.parent-context-header {
+  display: flex;
+  flex-direction: column;
+}
+
+.parent-page-header {
+  margin-bottom: 18px;
+}
+
+.parent-page-title {
+  margin: 0 0 6px;
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+  color: #111827;
+}
+
+.parent-page-description {
+  margin: 0;
+  font-size: typography.$body;
+  line-height: 1.5;
+  color: #64748b;
+}
+
+@media (min-width: 1280px) {
+  .parent-page-header {
+    padding-inline-end: 290px;
+  }
+}
+
+:host-context(.dark) {
+  .parent-page-title {
+    color: #f1f5f9;
+  }
+
+  .parent-page-description {
+    color: #94a3b8;
+  }
+}

@@ -1,0 +1,23 @@
+<school-hub-auth-frame
+  heading="You are signed out"
+  subheading="Your current SchoolHub session has been closed on this browser."
+>
+  @if (signedOutUser(); as formerUser) {
+  <div class="signed-out-user-card">
+    <img
+      [src]="formerUser.avatarUrl"
+      [alt]="formerUser.name"
+      class="user-avatar"
+    />
+    <div class="user-meta">
+      <span class="user-name">{{ formerUser.name }}</span>
+      <span class="user-email">{{ formerUser.email }}</span>
+    </div>
+  </div>
+  }
+
+  <a routerLink="/auth/sign-in" class="btn-primary-link">
+    <span class="material-symbols-outlined">login</span>
+    <span>Sign In Again</span>
+  </a>
+</school-hub-auth-frame>

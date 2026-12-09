@@ -1,0 +1,98 @@
+@if (activeChild(); as current) {
+<section class="child-switcher-bar" aria-label="Linked child context">
+  <div class="switcher-row">
+    <div class="switcher-heading">
+      <span class="switcher-badge-icon" aria-hidden="true">
+        <span class="material-symbols-outlined">family_restroom</span>
+      </span>
+      <div class="switcher-heading-text">
+        <span class="switcher-eyebrow">Linked Child View</span>
+        <span class="switcher-guardian">{{ guardianName() }}</span>
+      </div>
+    </div>
+
+    <div class="child-pills" role="group" aria-label="Select linked child">
+      @for (child of children(); track child.id) {
+      <button
+        type="button"
+        class="child-pill"
+        [class.active]="child.id === activeChildId()"
+        [attr.aria-pressed]="child.id === activeChildId()"
+        [attr.aria-label]="'Switch to ' + child.name + ' (' + child.className + ')'"
+        (click)="selectChild(child.id)"
+      >
+        <span
+          class="child-avatar"
+          [style.background-color]="child.avatarColor"
+          aria-hidden="true"
+        >
+          {{ child.initials }}
+        </span>
+        <span class="child-pill-text">
+          <span class="child-name">{{ child.name }}</span>
+          <span class="child-class">{{ child.className }}</span>
+        </span>
+        @if (child.pendingConsentsCount > 0 || child.unreadMessagesCount > 0) {
+        <span
+          class="child-alert-badge"
+          [attr.title]="
+            child.pendingConsentsCount + ' pending consent, ' + child.unreadMessagesCount + ' unread messages'
+          "
+        >
+          {{ child.pendingConsentsCount + child.unreadMessagesCount }}
+        </span>
+        }
+      </button>
+      }
+    </div>
+  </div>
+
+  <div class="active-child-meta" aria-live="polite">
+    <div class="meta-chips-group">
+      <span class="meta-chip meta-chip-neutral">
+        <span class="material-symbols-outlined meta-icon" aria-hidden="true"
+          >badge</span
+        >
+        <span>{{ current.admissionNo }}</span>
+      </span>
+      <span class="meta-chip meta-chip-neutral">
+        <span class="material-symbols-outlined meta-icon" aria-hidden="true"
+          >person</span
+        >
+        <span>Teacher: <strong>{{ current.classTeacher }}</strong></span>
+      </span>
+    </div>
+
+    <div class="meta-stats-group">
+      <span
+        class="meta-chip"
+        [class.meta-chip-success]="current.attendanceRate >= 90"
+        [class.meta-chip-warning]="current.attendanceRate < 90"
+      >
+        <span class="material-symbols-outlined meta-icon" aria-hidden="true"
+          >event_available</span
+        >
+        <span>Attendance <strong>{{ current.attendanceRate }}%</strong></span>
+      </span>
+      <span class="meta-chip meta-chip-info">
+        <span class="material-symbols-outlined meta-icon" aria-hidden="true"
+          >monitoring</span
+        >
+        <span>Average <strong>{{ current.averageScore }}%</strong></span>
+      </span>
+      <span
+        class="meta-chip"
+        [class.meta-chip-success]="current.status === 'Active'"
+        [class.meta-chip-warning]="current.status !== 'Active'"
+      >
+        <span class="material-symbols-outlined meta-icon" aria-hidden="true">
+          {{ current.status === 'Active' ? 'verified' : 'info' }}
+        </span>
+        <span
+          >{{ current.status === 'Active' ? 'On Track' : current.status }}</span
+        >
+      </span>
+    </div>
+  </div>
+</section>
+}

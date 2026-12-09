@@ -1,15 +1,19 @@
 import {
   AfterViewInit,
   Component,
+  DestroyRef,
   EventEmitter,
   inject,
   Input,
   Output,
   PLATFORM_ID,
+  signal,
 } from '@angular/core';
 import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { DEFAULT_HEADER_USER, HeaderUser } from '../models/header-user.model';
+
+const STICKY_SCROLL_OFFSET_PX = 12;
 
 @Component({
   selector: 'school-hub-header',
@@ -19,6 +23,7 @@ import { DEFAULT_HEADER_USER, HeaderUser } from '../models/header-user.model';
 })
 export class HeaderComponent implements AfterViewInit {
   private readonly platformId = inject(PLATFORM_ID);
+  private readonly destroyRef = inject(DestroyRef);
 
   @Input() user: HeaderUser = DEFAULT_HEADER_USER;
   @Input() compact = false;
@@ -32,14 +37,41 @@ export class HeaderComponent implements AfterViewInit {
   };
 
   isFullscreen = false;
+  readonly isSticky = signal(false);
+
+  private readonly handleWindowScroll = (): void => {
+    this.updateStickyState();
+  };
+
+  private readonly handleFullscreenChange = (): void => {
+    this.onFullscreenChange();
+  };
 
   ngAfterViewInit(): void {
-    if (isPlatformBrowser(this.platformId)) {
-      document.addEventListener(
-        'fullscreenchange',
-        this.onFullscreenChange.bind(this),
-      );
+    if (!isPlatformBrowser(this.platformId)) {
+      return;
     }
+
+    this.updateStickyState();
+    window.addEventListener('scroll', this.handleWindowScroll, {
+      passive: true,
+    });
+    document.addEventListener('fullscreenchange', this.handleFullscreenChange);
+
+    this.destroyRef.onDestroy(() => {
+      window.removeEventListener('scroll', this.handleWindowScroll);
+      document.removeEventListener(
+        'fullscreenchange',
+        this.handleFullscreenChange,
+      );
+    });
+  }
+
+  updateStickyState(): void {
+    if (!isPlatformBrowser(this.platformId)) {
+      return;
+    }
+    this.isSticky.set(window.scrollY > STICKY_SCROLL_OFFSET_PX);
   }
 
   onToggleSidebar(): void {

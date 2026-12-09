@@ -759,4 +759,285 @@ describe('SuperAdminStore', () => {
     store.setSupportDateRange('Jun 1 – Jun 30, 2025');
     expect(store.selectedSupportDateRange()).toBe('Jun 1 – Jun 30, 2025');
   });
+
+  it('should initialize Resources Library state with authentic metrics and datasets', () => {
+    expect(store.resourceMetrics().length).toBe(6);
+    expect(store.allResources().length).toBeGreaterThanOrEqual(10);
+    expect(store.resourceBottomMetrics().length).toBe(4);
+    expect(store.uploadBottomMetrics().length).toBe(4);
+    expect(store.resourceHealthCategories().length).toBe(5);
+    expect(store.approvalQueue().length).toBe(4);
+    expect(store.mostUsedResourceTypes().length).toBe(6);
+    expect(store.recentUploadActivities().length).toBe(3);
+    expect(store.selectedResourceTab()).toBe('All Resources');
+    expect(store.selectedResourceSchoolFilter()).toBe('All Schools');
+  });
+
+  it('should filter resources by search query, tab, subject, class, and status', () => {
+    // Search query
+    store.setResourceSearch('Photosynthesis');
+    expect(store.filteredResources().length).toBe(1);
+    expect(store.filteredResources()[0].title).toContain('Photosynthesis');
+
+    // Reset search
+    store.setResourceSearch('');
+    expect(store.filteredResources().length).toBe(10);
+
+    // Tab filter
+    store.setResourceTab('Videos');
+    expect(
+      store.filteredResources().every((r) => r.category === 'Videos'),
+    ).toBe(true);
+
+    // Subject filter
+    store.setResourceTab('All Resources');
+    store.setResourceSubjectFilter('Mathematics');
+    expect(
+      store.filteredResources().every((r) => r.subject === 'Mathematics'),
+    ).toBe(true);
+
+    // Class level filter
+    store.setResourceSubjectFilter('All Subjects');
+    store.setResourceClassFilter('JSS1');
+    expect(
+      store.filteredResources().every((r) => r.classLevel === 'JSS1'),
+    ).toBe(true);
+
+    // Status filter
+    store.setResourceClassFilter('All Class Levels');
+    store.setResourceStatusFilter('Pending Review');
+    expect(
+      store.filteredResources().every((r) => r.status === 'Pending Review'),
+    ).toBe(true);
+
+    // Reset status filter
+    store.setResourceStatusFilter('All Statuses');
+    expect(store.filteredResources().length).toBe(10);
+  });
+
+  it('should paginate resources accurately', () => {
+    store.setResourcePageSize(4);
+    store.setResourcePage(1);
+    expect(store.paginatedResources().length).toBe(4);
+    expect(store.totalResourcePages()).toBe(3);
+
+    store.setResourcePage(2);
+    expect(store.paginatedResources().length).toBe(4);
+
+    store.setResourcePage(3);
+    expect(store.paginatedResources().length).toBe(2);
+
+    store.setResourcePageSize(10);
+    store.setResourcePage(1);
+  });
+
+  it('should create, update status, and delete resource items', () => {
+    const initialCount = store.allResources().length;
+
+    store.createResource({
+      title: 'Advanced Organic Chemistry Guide',
+      description: 'Comprehensive reactions guide for senior students',
+      resourceType: 'Lesson Notes',
+      linkedPack: 'SSS2 Chemistry Pack',
+      linkedTopic: 'Hydrocarbons',
+      linkedSubject: 'Chemistry',
+      classLevel: 'SSS2',
+      tags: ['chemistry', 'hydrocarbons', 'sss2'],
+      fileFormat: 'PDF',
+      fileSize: '3.4 MB',
+      visibility: 'All Schools',
+      audience: ['Learners', 'Teachers'],
+      downloadPermission: 'Allow authenticated users to download',
+      lowDataVersion: true,
+      language: 'English',
+      estimatedStudyTime: '60 minutes',
+      version: '1.0',
+      author: 'Dr. Jane Smith',
+      license: 'All rights reserved',
+      approvalStatus: 'Draft',
+    });
+
+    expect(store.allResources().length).toBe(initialCount + 1);
+    const created = store.allResources()[0];
+    expect(created.title).toBe('Advanced Organic Chemistry Guide');
+    expect(created.status).toBe('Draft');
+
+    store.updateResourceStatus(created.id, 'Approved');
+    const updated = store.allResources().find((r) => r.id === created.id);
+    expect(updated?.status).toBe('Approved');
+
+    store.deleteResource(created.id);
+    expect(store.allResources().length).toBe(initialCount);
+
+    store.setResourceDateRange('Jun 1 – Jun 30, 2025');
+    expect(store.selectedResourceDateRange()).toBe('Jun 1 – Jun 30, 2025');
+  });
+
+  it('should initialize and manage system settings state', () => {
+    expect(store.settingsTopMetrics().length).toBe(6);
+    expect(store.settingsTabs().length).toBe(10);
+    expect(store.activeSettingsTab()).toBe('general');
+    expect(store.systemHealthItems().length).toBe(5);
+    expect(store.recentConfigChanges().length).toBe(5);
+    expect(store.settingsBottomMetrics().length).toBe(4);
+    expect(store.systemSettings().platformIdentity.platformName).toBe('Learno');
+
+    // Test tab change
+    store.setActiveSettingsTab('security');
+    expect(store.activeSettingsTab()).toBe('security');
+
+    // Test updating identity
+    store.updatePlatformIdentity({ platformName: 'Learno Education Hub' });
+    expect(store.systemSettings().platformIdentity.platformName).toBe(
+      'Learno Education Hub',
+    );
+
+    // Test updating academic defaults
+    store.updateAcademicDefaults({
+      gradingScaleTemplate: 'GPA (4.0 Scale)',
+    });
+    expect(store.systemSettings().academicDefaults.gradingScaleTemplate).toBe(
+      'GPA (4.0 Scale)',
+    );
+
+    // Test updating access & security
+    store.updateAccessSecurity({ sessionTimeout: '15 minutes' });
+    expect(store.systemSettings().accessSecurity.sessionTimeout).toBe(
+      '15 minutes',
+    );
+
+    // Test updating notifications
+    store.updateNotifications({ emailAlerts: false });
+    expect(store.systemSettings().notifications.emailAlerts).toBe(false);
+
+    // Test updating file & storage
+    store.updateFileStorage({ maxUploadSize: '500 MB' });
+    expect(store.systemSettings().fileStorage.maxUploadSize).toBe('500 MB');
+
+    // Test updating integrations
+    store.updateIntegrations({ videoPlatform: 'Google Meet' });
+    expect(store.systemSettings().integrations.videoPlatform).toBe(
+      'Google Meet',
+    );
+
+    // Test updating feature controls
+    store.updateFeatureControls({ liveClasses: false });
+    expect(store.systemSettings().featureControls.liveClasses).toBe(false);
+
+    // Test updating backup maintenance
+    store.updateBackupMaintenance({ backupCadence: 'Hourly' });
+    expect(store.systemSettings().backupMaintenance.backupCadence).toBe(
+      'Hourly',
+    );
+
+    // Test save system settings
+    const initialChangesCount = store.recentConfigChanges().length;
+    store.saveSystemSettings('Custom security audit update');
+    expect(store.recentConfigChanges().length).toBe(
+      Math.min(9, initialChangesCount + 1),
+    );
+    expect(store.recentConfigChanges()[0].action).toBe(
+      'Custom security audit update',
+    );
+    expect(store.lastSavedTimestamp()).toBeTruthy();
+
+    // Test restore defaults
+    store.restoreDefaultSettings();
+    expect(store.systemSettings().platformIdentity.platformName).toBe('Learno');
+    expect(store.recentConfigChanges()[0].action).toBe(
+      'Restored system default configuration',
+    );
+
+    // Test maintenance mode toggle
+    expect(store.maintenanceModeEnabled()).toBe(false);
+    store.toggleMaintenanceMode(true);
+    expect(store.maintenanceModeEnabled()).toBe(true);
+    const maintMetric = store
+      .settingsTopMetrics()
+      .find((m) => m.id === 'maintenance-mode');
+    expect(maintMetric?.value).toBe('On');
+
+    store.toggleMaintenanceMode();
+    expect(store.maintenanceModeEnabled()).toBe(false);
+  });
+
+  it('should initialize and manage Audit Logs state', () => {
+    expect(store.auditTopMetrics().length).toBe(6);
+    expect(store.auditTabs().length).toBe(7);
+    expect(store.selectedAuditTab()).toBe('all');
+    expect(store.allAuditLogs().length).toBeGreaterThanOrEqual(10);
+    expect(store.totalAuditLogsCount()).toBe(store.allAuditLogs().length);
+    expect(store.activityBreakdownSlices().length).toBe(6);
+    expect(store.highRiskAlerts().length).toBe(5);
+    expect(store.recentConfigAudits().length).toBe(5);
+
+    // Test tab filtering
+    store.setAuditTab('security');
+    expect(store.selectedAuditTab()).toBe('security');
+    expect(
+      store.filteredAuditLogs().every((l) => l.module === 'Security'),
+    ).toBe(true);
+
+    // Reset tab
+    store.setAuditTab('all');
+
+    // Test search filter
+    store.setAuditSearch('EVT-128456');
+    expect(store.filteredAuditLogs().length).toBe(1);
+    expect(store.filteredAuditLogs()[0].id).toBe('EVT-128456');
+
+    store.setAuditSearch('');
+
+    // Test school filter
+    store.setAuditSchoolFilter('Greenfield Academy');
+    expect(
+      store.filteredAuditLogs().every((l) => l.school === 'Greenfield Academy'),
+    ).toBe(true);
+    store.setAuditSchoolFilter('All Schools');
+
+    // Test role filter
+    store.setAuditRoleFilter('Super Admin');
+    expect(
+      store.filteredAuditLogs().every((l) => l.actor.role === 'Super Admin'),
+    ).toBe(true);
+    store.setAuditRoleFilter('All Roles');
+
+    // Test risk filter
+    store.setAuditRiskFilter('High');
+    expect(store.filteredAuditLogs().every((l) => l.riskLevel === 'High')).toBe(
+      true,
+    );
+    store.setAuditRiskFilter('All Levels');
+
+    // Test status filter
+    store.setAuditStatusFilter('Success');
+    expect(store.filteredAuditLogs().every((l) => l.status === 'Success')).toBe(
+      true,
+    );
+    store.setAuditStatusFilter('All Status');
+
+    // Test status update
+    store.updateAuditLogStatus('EVT-128456', 'Flagged');
+    const updated = store.allAuditLogs().find((l) => l.id === 'EVT-128456');
+    expect(updated?.status).toBe('Flagged');
+
+    // Test pagination
+    store.setAuditPageSize(5);
+    expect(store.paginatedAuditLogs().length).toBe(5);
+    store.setAuditPage(2);
+    expect(store.auditCurrentPage()).toBe(2);
+
+    // Test sorting
+    store.setAuditSort('id');
+    expect(store.auditSortField()).toBe('id');
+    store.setAuditSort('id');
+    expect(store.auditSortDirection()).toBe('asc');
+
+    // Test detail selection
+    const firstLog = store.allAuditLogs()[0];
+    store.selectAuditLogForDetail(firstLog);
+    expect(store.selectedAuditLogForDetail()?.id).toBe(firstLog.id);
+    store.selectAuditLogForDetail(null);
+    expect(store.selectedAuditLogForDetail()).toBeNull();
+  });
 });

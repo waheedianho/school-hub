@@ -1,0 +1,187 @@
+<div class="bottom-metrics-grid">
+  <!-- Card 1: Log Volume Trend -->
+  <div class="analytics-card">
+    <div class="card-top">
+      <span class="card-title">Log Volume Trend</span>
+      <div class="val-trend-row">
+        <span class="card-value">128,456</span>
+        <span class="trend-badge positive">▲ 18.6% vs last month</span>
+      </div>
+    </div>
+    <div class="chart-container">
+      <div class="y-axis-labels">
+        <span>20K</span>
+        <span>10K</span>
+        <span>0</span>
+      </div>
+      <div class="svg-wrap">
+        <svg
+          class="line-chart-svg"
+          viewBox="0 0 220 55"
+          preserveAspectRatio="none"
+          aria-hidden="true"
+        >
+          <polyline
+            fill="none"
+            stroke="#2563eb"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            [attr.points]="getPolylinePoints(logVolumeData, 0, 22000)"
+          />
+          @for (pt of getPointsArray(logVolumeData, 0, 22000); track $index) {
+          <circle [attr.cx]="pt.x" [attr.cy]="pt.y" r="2.5" fill="#2563eb" />
+          }
+        </svg>
+        <div class="x-axis-labels">
+          <span>May 1</span>
+          <span>May 8</span>
+          <span>May 15</span>
+          <span>May 22</span>
+          <span>May 31</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Card 2: Average Review Time -->
+  <div class="analytics-card">
+    <div class="card-top">
+      <span class="card-title">Average Review Time</span>
+      <div class="val-trend-row">
+        <span class="card-value">2h 14m</span>
+        <span class="trend-badge negative">▼ 8.3% vs last month</span>
+      </div>
+    </div>
+    <div class="chart-container">
+      <div class="y-axis-labels">
+        <span>6h</span>
+        <span>3h</span>
+        <span>0</span>
+      </div>
+      <div class="svg-wrap">
+        <svg
+          class="line-chart-svg"
+          viewBox="0 0 220 55"
+          preserveAspectRatio="none"
+          aria-hidden="true"
+        >
+          <polyline
+            fill="none"
+            stroke="#8b5cf6"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            [attr.points]="getPolylinePoints(reviewTimeData, 0, 6)"
+          />
+          @for (pt of getPointsArray(reviewTimeData, 0, 6); track $index) {
+          <circle [attr.cx]="pt.x" [attr.cy]="pt.y" r="2.5" fill="#8b5cf6" />
+          }
+        </svg>
+        <div class="x-axis-labels">
+          <span>May 1</span>
+          <span>May 8</span>
+          <span>May 15</span>
+          <span>May 22</span>
+          <span>May 31</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Card 3: Reviewed vs Unreviewed Events Donut -->
+  <div class="analytics-card reviewed-donut-card">
+    <div class="card-top">
+      <span class="card-title">Reviewed vs Unreviewed Events</span>
+    </div>
+    <div class="donut-content-row">
+      <div class="donut-legend-col">
+        <div class="donut-legend-item">
+          <span class="legend-dot green"></span>
+          <div>
+            <span class="item-name">Reviewed</span>
+            <span class="item-val">78.4% (100,651)</span>
+          </div>
+        </div>
+        <div class="donut-legend-item">
+          <span class="legend-dot gray"></span>
+          <div>
+            <span class="item-name">Unreviewed</span>
+            <span class="item-val">21.6% (27,805)</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="small-donut-wrap">
+        <svg class="small-donut-svg" viewBox="0 0 80 80" aria-hidden="true">
+          <!-- Unreviewed segment (background 100%) -->
+          <circle
+            cx="40"
+            cy="40"
+            r="32"
+            fill="transparent"
+            stroke="#e2e8f0"
+            stroke-width="10"
+          />
+          <!-- Reviewed segment (78.4%) -->
+          <circle
+            cx="40"
+            cy="40"
+            r="32"
+            fill="transparent"
+            stroke="#10b981"
+            stroke-width="10"
+            stroke-dasharray="157.63 43.43"
+            transform="rotate(-90 40 40)"
+          />
+        </svg>
+      </div>
+    </div>
+  </div>
+
+  <!-- Card 4: Suspicious Activity Rate -->
+  <div class="analytics-card">
+    <div class="card-top">
+      <span class="card-title">Suspicious Activity Rate</span>
+      <div class="val-trend-row">
+        <span class="card-value">0.27%</span>
+        <span class="trend-badge positive">▼ 12.4% vs last month</span>
+      </div>
+    </div>
+    <div class="chart-container">
+      <div class="y-axis-labels">
+        <span>1%</span>
+        <span>0.5%</span>
+        <span>0%</span>
+      </div>
+      <div class="svg-wrap">
+        <svg
+          class="line-chart-svg"
+          viewBox="0 0 220 55"
+          preserveAspectRatio="none"
+          aria-hidden="true"
+        >
+          <polyline
+            fill="none"
+            stroke="#f59e0b"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            [attr.points]="getPolylinePoints(suspiciousRateData, 0, 1.0)"
+          />
+          @for (pt of getPointsArray(suspiciousRateData, 0, 1.0); track $index)
+          {
+          <circle [attr.cx]="pt.x" [attr.cy]="pt.y" r="2.5" fill="#f59e0b" />
+          }
+        </svg>
+        <div class="x-axis-labels">
+          <span>May 1</span>
+          <span>May 8</span>
+          <span>May 15</span>
+          <span>May 22</span>
+          <span>May 31</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

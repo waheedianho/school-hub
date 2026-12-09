@@ -1,0 +1,50 @@
+<school-hub-auth-frame
+  heading="Session locked"
+  subheading="Enter your password to resume your SchoolHub workspace."
+>
+  @if (user(); as activeUser) {
+  <div class="locked-user-card">
+    <img
+      [src]="activeUser.avatarUrl"
+      [alt]="activeUser.name"
+      class="user-avatar"
+    />
+    <div class="user-meta">
+      <span class="user-name">{{ activeUser.name }}</span>
+      <span class="user-email">{{ activeUser.email }}</span>
+    </div>
+  </div>
+
+  @if (errorMessage()) {
+  <div class="auth-alert error" role="alert">
+    <span class="material-symbols-outlined">error</span>
+    <span>{{ errorMessage() }}</span>
+  </div>
+  }
+
+  <form class="auth-form" (ngSubmit)="onUnlock()">
+    <div class="form-field">
+      <label class="field-label" for="unlockPassword">Password</label>
+      <input
+        id="unlockPassword"
+        name="password"
+        type="password"
+        class="field-input"
+        placeholder="Type your password"
+        [ngModel]="password()"
+        (ngModelChange)="password.set($event)"
+      />
+    </div>
+
+    <button type="submit" class="btn-submit" [disabled]="isLoading()">
+      <span class="material-symbols-outlined">lock_open</span>
+      <span>Unlock Session</span>
+    </button>
+  </form>
+
+  <a routerLink="/auth/logout" class="text-link">Switch account</a>
+  } @else {
+  <p class="empty-session-note">No active session found on this browser.</p>
+  <a routerLink="/auth/sign-in" class="btn-primary-link">Go to Sign In</a>
+  }
+</school-hub-auth-frame>

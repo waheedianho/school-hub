@@ -9,4 +9,5 @@ export class PagePlaceholderComponent {
   readonly title = input.required<string>();
   readonly description = input.required<string>();
   readonly icon = input('construction');
+  readonly showHeader = input(true);
 }

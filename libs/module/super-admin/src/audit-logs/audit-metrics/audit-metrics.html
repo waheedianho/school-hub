@@ -1,0 +1,28 @@
+<div class="metrics-grid">
+  @for (metric of metrics(); track metric.id) {
+  <div class="metric-card">
+    <div class="metric-top">
+      <div
+        class="icon-wrap"
+        [style.background-color]="metric.bgColor"
+        [style.color]="metric.iconColor"
+      >
+        <span class="material-symbols-outlined">{{ metric.icon }}</span>
+      </div>
+      <div class="metric-details">
+        <span class="metric-title">{{ metric.title }}</span>
+        <span class="metric-value">{{ metric.value }}</span>
+      </div>
+    </div>
+    <div class="metric-bottom">
+      <span
+        class="metric-trend"
+        [class.positive]="metric.isPositive"
+        [class.negative]="!metric.isPositive"
+      >
+        {{ metric.changeText }}
+      </span>
+    </div>
+  </div>
+  }
+</div>

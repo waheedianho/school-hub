@@ -20,4 +20,27 @@ describe('Shell', () => {
   it('should create', () => {
     expect(component).toBeTruthy();
   });
+
+  it('should render the sidebar using SidebarComponent default logoIcon', () => {
+    const logoImg = fixture.nativeElement.querySelector(
+      'school-hub-sidebar img[alt="logo-icon"]',
+    ) as HTMLImageElement | null;
+    expect(logoImg?.getAttribute('src')).toBe('images/school_hub.webp');
+  });
+
+  it('should pass school white-label branding to the sidebar without overriding platform logoIcon', () => {
+    fixture.componentRef.setInput('schoolName', 'Greenfield Academy');
+    fixture.componentRef.setInput('schoolLogoUrl', 'images/admin.png');
+    fixture.detectChanges();
+
+    const platformImg = fixture.nativeElement.querySelector(
+      'school-hub-sidebar img[alt="logo-icon"]',
+    ) as HTMLImageElement | null;
+    const schoolImg = fixture.nativeElement.querySelector(
+      'school-hub-sidebar .brand-school-logo',
+    ) as HTMLImageElement | null;
+
+    expect(platformImg?.getAttribute('src')).toBe('images/school_hub.webp');
+    expect(schoolImg?.getAttribute('src')).toBe('images/admin.png');
+  });
 });

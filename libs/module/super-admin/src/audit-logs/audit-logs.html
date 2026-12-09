@@ -1,0 +1,116 @@
+<div class="audit-logs-container">
+  <!-- Toast Notification Banner -->
+  @if (toastMessage()) {
+  <div class="toast-banner" role="status" aria-live="polite">
+    <span class="material-symbols-outlined toast-icon">info</span>
+    <span class="toast-text">{{ toastMessage() }}</span>
+    <button
+      type="button"
+      class="toast-close"
+      (click)="toastMessage.set(null)"
+      aria-label="Dismiss notification"
+    >
+      <span class="material-symbols-outlined">close</span>
+    </button>
+  </div>
+  }
+
+  <!-- Page Header -->
+  <header class="page-header">
+    <div class="header-content">
+      <h1 class="page-title">Audit Logs</h1>
+      <p class="page-subtitle">
+        Monitor platform-wide user actions, configuration changes, approvals,
+        logins, exports, and sensitive operations across all institutions.
+      </p>
+    </div>
+  </header>
+
+  <!-- 6 Top KPI Metrics -->
+  <school-hub-audit-metrics [metrics]="topMetrics()"></school-hub-audit-metrics>
+
+  <!-- 7 Navigation Tabs -->
+  <school-hub-audit-tabs
+    [tabs]="tabs()"
+    [activeTab]="selectedTab()"
+    (tabChange)="onTabChange($event)"
+  ></school-hub-audit-tabs>
+
+  <!-- Main Layout: Table + Right Sidebar -->
+  <div class="main-layout">
+    <section class="content-area" aria-label="Audit log entries">
+      <school-hub-audit-table
+        [logs]="paginatedLogs()"
+        [totalCount]="totalCount()"
+        [currentPage]="currentPage()"
+        [pageSize]="pageSize()"
+        [totalPages]="totalPages()"
+        [searchQuery]="searchQuery()"
+        [selectedSchool]="selectedSchool()"
+        [selectedRole]="selectedRole()"
+        [selectedModule]="selectedModule()"
+        [selectedRisk]="selectedRisk()"
+        [selectedStatus]="selectedStatus()"
+        [selectedDateRange]="selectedDateRange()"
+        [sortField]="sortField()"
+        [sortDirection]="sortDirection()"
+        (searchChange)="onSearchChange($event)"
+        (schoolChange)="onSchoolChange($event)"
+        (roleChange)="onRoleChange($event)"
+        (moduleChange)="onModuleChange($event)"
+        (riskChange)="onRiskChange($event)"
+        (statusChange)="onStatusChange($event)"
+        (dateRangeChange)="onDateRangeChange($event)"
+        (pageChange)="onPageChange($event)"
+        (pageSizeChange)="onPageSizeChange($event)"
+        (sortChange)="onSortChange($event)"
+        (selectLog)="onSelectLog($event)"
+        (exportLogs)="onExportLogs()"
+        (saveFilter)="onSaveFilter()"
+        (updateStatus)="onStatusUpdate($event)"
+      ></school-hub-audit-table>
+    </section>
+
+    <aside
+      class="sidebar-area"
+      aria-label="Audit sidebar and activity breakdown"
+    >
+      <school-hub-audit-sidebar
+        [slices]="slices()"
+        [alerts]="alerts()"
+        [recentAudits]="recentAudits()"
+        [totalLogs]="totalCount()"
+        (filterSecurity)="onFilterSecurity()"
+        (downloadReport)="onExportLogs()"
+        (reviewFlagged)="onReviewFlagged()"
+        (openRetention)="onOpenRetention()"
+        (viewAllAlerts)="onFilterSecurity()"
+        (viewAllAudits)="onOpenRetention()"
+        (selectAlert)="onSelectAlert($event)"
+      ></school-hub-audit-sidebar>
+    </aside>
+  </div>
+
+  <!-- 4 Bottom Analytics Cards -->
+  <school-hub-audit-bottom-metrics></school-hub-audit-bottom-metrics>
+
+  <!-- Modals -->
+  <school-hub-audit-detail-modal
+    [log]="selectedLogForDetail()"
+    (closeModal)="onCloseDetailModal()"
+    (statusUpdated)="onStatusUpdate($event)"
+  ></school-hub-audit-detail-modal>
+
+  <school-hub-export-logs-modal
+    [isOpen]="isExportModalOpen()"
+    (closeModal)="onCloseExportModal()"
+    (exportExecuted)="onExportExecuted($event)"
+  ></school-hub-export-logs-modal>
+
+  <school-hub-save-filter-modal
+    [isOpen]="isSaveFilterModalOpen()"
+    [currentFilters]="currentFilterSummary()"
+    (closeModal)="onCloseSaveFilterModal()"
+    (filterSaved)="onFilterSaved($event)"
+  ></school-hub-save-filter-modal>
+</div>

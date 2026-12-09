@@ -6,7 +6,8 @@
   <school-hub-sidebar
     [sections]="sidebarSections"
     [logoText]="logoText"
-    [logoIcon]="logoIcon"
+    [schoolName]="schoolName"
+    [schoolLogoUrl]="schoolLogoUrl"
     [theme]="sidebarTheme"
     [encouragement]="encouragement"
     (closeSidebar)="isSidebarHidden = false"
@@ -28,6 +29,7 @@
   }
 
   <div class="main-content" [class.active]="isSidebarHidden">
+    <ng-content select="[shellContextBar]"></ng-content>
     <router-outlet></router-outlet>
     <school-hub-footer></school-hub-footer>
   </div>
