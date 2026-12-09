@@ -1,0 +1,241 @@
+@if (activeChild(); as child) {
+<div class="parent-dashboard">
+  <!-- KPI Overview Row -->
+  <section class="kpi-grid" aria-label="Child summary metrics">
+    <school-hub-summary-stat
+      title="Academic Average"
+      [value]="child.averageScore + '%'"
+      [description]="detail().averageTrendText"
+      icon="ri-bar-chart-grouped-line"
+      [tone]="averageTone()"
+    />
+    <school-hub-summary-stat
+      title="Attendance Rate"
+      [value]="child.attendanceRate + '%'"
+      [description]="detail().attendanceNote"
+      icon="ri-calendar-check-line"
+      [tone]="attendanceTone()"
+    />
+    <school-hub-summary-stat
+      title="Pending Tasks"
+      [value]="child.pendingTasksCount"
+      description="Assigned homework & worksheets"
+      icon="ri-task-line"
+      [tone]="child.pendingTasksCount > 2 ? 'orange' : 'purple'"
+    />
+    <school-hub-summary-stat
+      title="Action Needed"
+      [value]="actionItemsCount()"
+      [description]="actionItemsSummary()"
+      icon="ri-notification-3-line"
+      [tone]="actionItemsCount() > 0 ? 'teal' : 'green'"
+    />
+  </section>
+
+  <!-- Main 2-Column Content -->
+  <div class="dashboard-layout">
+    <div class="dashboard-primary">
+      <!-- Performance Trend -->
+      <school-hub-dashboard-card
+        [title]="child.firstName + '’s Performance Trend'"
+        subtitle="Weekly assessment average over the past 6 weeks"
+        icon="ri-line-chart-line"
+        tone="blue"
+        [compact]="true"
+      >
+        <a card-action class="card-action-link" routerLink="/parent/progress">
+          View Progress <i class="ri-arrow-right-s-line" aria-hidden="true"></i>
+        </a>
+        <school-hub-performance-chart
+          [points]="detail().performanceTrend"
+          [label]="child.name + ' weekly performance trend'"
+          appearance="area"
+          [showPointValues]="true"
+        />
+      </school-hub-dashboard-card>
+
+      <!-- Subject Mastery Breakdown -->
+      <school-hub-dashboard-card
+        title="Subject Overview"
+        [subtitle]="'Current term performance across ' + child.className + ' subjects'"
+        icon="ri-book-open-line"
+        tone="purple"
+        [compact]="true"
+      >
+        <a card-action class="card-action-link" routerLink="/parent/reports">
+          Report Cards <i class="ri-arrow-right-s-line" aria-hidden="true"></i>
+        </a>
+        <school-hub-progress-list
+          [items]="detail().subjectProgress"
+          [label]="child.firstName + ' subject progress'"
+          [compact]="true"
+        />
+      </school-hub-dashboard-card>
+
+      <!-- Upcoming Tasks & Deadlines -->
+      <school-hub-dashboard-card
+        title="Upcoming Tasks & Homework"
+        subtitle="Assignments and worksheets due soon"
+        icon="ri-clipboard-line"
+        tone="orange"
+        [compact]="true"
+      >
+        <a
+          card-action
+          class="card-action-link"
+          routerLink="/parent/assignments"
+        >
+          All Tasks <i class="ri-arrow-right-s-line" aria-hidden="true"></i>
+        </a>
+        <school-hub-task-list [tasks]="detail().upcomingTasks" />
+      </school-hub-dashboard-card>
+    </div>
+
+    <aside class="dashboard-aside" aria-label="Guardian actions and updates">
+      <!-- Consents & Safeguarding -->
+      <school-hub-dashboard-card
+        title="Consents & Permissions"
+        icon="ri-shield-check-line"
+        [tone]="detail().pendingConsents.length > 0 ? 'orange' : 'green'"
+        [compact]="true"
+      >
+        <a card-action class="card-action-link" routerLink="/parent/consents">
+          Manage <i class="ri-arrow-right-s-line" aria-hidden="true"></i>
+        </a>
+
+        @if (detail().pendingConsents.length > 0) {
+        <ul class="stack-list">
+          @for (consent of detail().pendingConsents; track consent.id) {
+          <li class="consent-item">
+            <div class="consent-copy">
+              <strong>{{ consent.title }}</strong>
+              <span>{{ consent.dueLabel }}</span>
+            </div>
+            <school-hub-status-badge
+              [label]="consent.statusLabel"
+              [tone]="consent.tone"
+            />
+          </li>
+          }
+        </ul>
+        <a class="primary-panel-cta" routerLink="/parent/consents">
+          Review Consent Request
+          <i class="ri-arrow-right-line" aria-hidden="true"></i>
+        </a>
+        } @else {
+        <div class="empty-inline-state">
+          <i class="ri-checkbox-circle-line" aria-hidden="true"></i>
+          <span
+            >All parental consents for {{ child.firstName }} are up to
+            date.</span
+          >
+        </div>
+        }
+      </school-hub-dashboard-card>
+
+      <!-- Support & Scheduled Meetings -->
+      <school-hub-dashboard-card
+        title="Parent Meetings & Support"
+        icon="ri-team-line"
+        tone="teal"
+        [compact]="true"
+      >
+        <a card-action class="card-action-link" routerLink="/parent/meetings">
+          Details <i class="ri-arrow-right-s-line" aria-hidden="true"></i>
+        </a>
+
+        @if (detail().upcomingMeeting; as meeting) {
+        <div class="meeting-box">
+          <div class="meeting-top">
+            <strong>{{ meeting.title }}</strong>
+            <school-hub-status-badge
+              [label]="meeting.statusLabel"
+              tone="teal"
+            />
+          </div>
+          <p class="meeting-meta">{{ meeting.withWhom }}</p>
+          <p class="meeting-time">
+            <i class="ri-calendar-2-line" aria-hidden="true"></i>
+            <span>{{ meeting.dateTimeLabel }}</span>
+          </p>
+          <p class="meeting-channel">
+            <i class="ri-map-pin-line" aria-hidden="true"></i>
+            <span>{{ meeting.channel }}</span>
+          </p>
+        </div>
+        } @else {
+        <div class="empty-inline-state">
+          <i class="ri-calendar-check-line" aria-hidden="true"></i>
+          <span>No parent-teacher meetings currently scheduled.</span>
+        </div>
+        }
+      </school-hub-dashboard-card>
+
+      <!-- Latest Tutor Feedback -->
+      <school-hub-dashboard-card
+        title="Latest Tutor Feedback"
+        icon="ri-chat-quote-line"
+        [tone]="detail().latestFeedback.tone"
+        [compact]="true"
+      >
+        <div class="feedback-box">
+          <div class="feedback-header">
+            <span class="feedback-subject"
+              >{{ detail().latestFeedback.subject }}</span
+            >
+            <span class="feedback-date"
+              >{{ detail().latestFeedback.updatedLabel }}</span
+            >
+          </div>
+          <blockquote>{{ detail().latestFeedback.message }}</blockquote>
+          <div class="feedback-footer">
+            <span>— {{ detail().latestFeedback.tutor }}</span>
+            <a routerLink="/parent/messages" class="inline-link"
+              >Message Tutor</a
+            >
+          </div>
+        </div>
+      </school-hub-dashboard-card>
+
+      <!-- Next Scheduled Class -->
+      <school-hub-dashboard-card
+        title="Next Scheduled Class"
+        icon="ri-live-line"
+        tone="blue"
+        [compact]="true"
+      >
+        <div class="next-class-box">
+          <strong>{{ detail().nextClass.subject }}</strong>
+          <p>{{ detail().nextClass.topic }}</p>
+          <div class="next-class-meta">
+            <span>
+              <i class="ri-user-line" aria-hidden="true"></i>
+              {{ detail().nextClass.teacher }}
+            </span>
+            <span>
+              <i class="ri-time-line" aria-hidden="true"></i>
+              {{ detail().nextClass.scheduleLabel }}
+            </span>
+          </div>
+          <a class="secondary-panel-cta" routerLink="/parent/attendance">
+            View Attendance &amp; Timetable
+          </a>
+        </div>
+      </school-hub-dashboard-card>
+
+      <!-- Recent Messages & Announcements -->
+      <school-hub-dashboard-card
+        title="Messages & School Notices"
+        icon="ri-mail-line"
+        tone="purple"
+        [compact]="true"
+      >
+        <school-hub-activity-list
+          [items]="detail().recentNotices"
+          label="Recent messages and notices"
+        />
+      </school-hub-dashboard-card>
+    </aside>
+  </div>
+</div>
+}

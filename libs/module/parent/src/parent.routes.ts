@@ -13,12 +13,23 @@ export const parentRoutes: Routes = [
         redirectTo: 'dashboard',
         pathMatch: 'full',
       },
-      ...PARENT_PAGES.map((page) => ({
-        path: page.path,
-        component: Parent,
-        title: `${page.label} | SchoolHub`,
-        data: { page },
-      })),
+      {
+        path: 'dashboard',
+        title: 'Dashboard | SchoolHub',
+        data: { page: PARENT_PAGES[0] },
+        loadComponent: () =>
+          import('./dashboard/parent-dashboard').then(
+            (m) => m.ParentDashboardComponent,
+          ),
+      },
+      ...PARENT_PAGES.filter((page) => page.path !== 'dashboard').map(
+        (page) => ({
+          path: page.path,
+          component: Parent,
+          title: `${page.label} | SchoolHub`,
+          data: { page },
+        }),
+      ),
       {
         path: '**',
         redirectTo: 'dashboard',
